@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutSearchBarContainer"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_search_input"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp">
+
+    <!-- Search Icon -->
+    <ImageView
+        android:id="@+id/ivSearchIcon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="Search Icon"
+        android:src="@drawable/ic_search"
+        app:tint="@color/ds_text_secondary" />
+
+    <!-- Query Input Field -->
+    <EditText
+        android:id="@+id/etSearchQuery"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:background="@null"
+        android:hint="Cari data..."
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:textColor="@color/ds_text_primary"
+        android:textColorHint="@color/ds_text_muted"
+        android:textSize="14sp" />
+
+    <!-- Clear Query Icon (Visible when text present) -->
+    <ImageButton
+        android:id="@+id/btnClearSearch"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Hapus Pencarian"
+        android:padding="6dp"
+        android:src="@drawable/ic_close"
+        android:visibility="gone"
+        app:tint="@color/ds_text_secondary"
+        tools:visibility="visible" />
+
+</LinearLayout>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ========================================================================= -->
+    <!-- UNIFIED dsBilling BUTTON STYLES (M3 STANDARDIZED)                         -->
+    <!-- ========================================================================= -->
+
+    <!-- Primary Button (48dp height, 12dp radius, #1769D2) -->
+    <style name="Widget.DsBilling.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/ds_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Secondary Button (48dp height, 12dp radius, #EAF2FF background, #1769D2 text) -->
+    <style name="Widget.DsBilling.Button.Secondary" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/ds_secondary</item>
+        <item name="android:textColor">@color/ds_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Outlined Button (48dp height, 12dp radius, stroke 1dp) -->
+    <style name="Widget.DsBilling.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeColor">@color/ds_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Destructive Button (48dp height, 12dp radius, #FDECEE background, #DC3545 text) -->
+    <style name="Widget.DsBilling.Button.Destructive" parent="Widget.Material3.Button">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/ds_error_bg</item>
+        <item name="android:textColor">@color/ds_error</item>
+        <item name="strokeColor">#FCA5A5</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- ========================================================================= -->
+    <!-- UNIFIED dsBilling CARD STYLES                                             -->
+    <!-- ========================================================================= -->
+
+    <!-- Standard Content Card (16dp radius, 1dp border, 0dp elevation) -->
+    <style name="Widget.DsBilling.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardBackgroundColor">@color/ds_surface</item>
+        <item name="strokeColor">@color/ds_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Elevated Floating Card (16dp radius, 2dp elevation) -->
+    <style name="Widget.DsBilling.Card.Elevated" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardBackgroundColor">@color/ds_surface</item>
+        <item name="strokeColor">@color/ds_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <!-- ========================================================================= -->
+    <!-- UNIFIED dsBilling INPUT STYLES                                            -->
+    <!-- ========================================================================= -->
+
+    <style name="Widget.DsBilling.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">@color/ds_primary</item>
+        <item name="boxStrokeErrorColor">@color/ds_error</item>
+        <item name="hintTextColor">@color/ds_text_secondary</item>
+    </style>
+
+    <!-- Bottom Sheet Dialog Shape -->
+    <style name="Widget.DsBilling.BottomSheetModal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.DsBilling.BottomSheet</item>
+        <item name="backgroundTint">@color/ds_surface</item>
+    </style>
+
+    <style name="ShapeAppearance.DsBilling.BottomSheet" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+</resources>

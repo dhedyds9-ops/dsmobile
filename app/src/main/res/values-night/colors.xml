@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================================= -->
+    <!-- UNIFIED dsBilling MOBILE DESIGN SYSTEM (MD3 DARK TOKENS)                   -->
+    <!-- ========================================================================= -->
+    <color name="ds_primary">#3B82F6</color>
+    <color name="ds_primary_dark">#2563EB</color>
+    <color name="ds_secondary">#1E293B</color>
+    <color name="ds_secondary_dark">#283548</color>
+    <color name="ds_background">#0B132B</color>
+    <color name="ds_surface">#161F36</color>
+    <color name="ds_surface_variant">#1E293B</color>
+    <color name="ds_border">#232E4A</color>
+    <color name="ds_divider">#1C2640</color>
+    <color name="ds_header_bg">#111B33</color>
+    <color name="ds_header_title">#F8FAFC</color>
+    <color name="ds_header_icon">#E2E8F0</color>
+    <color name="ds_success">#10B981</color>
+    <color name="ds_success_bg">#132E24</color>
+    <color name="ds_warning">#F59E0B</color>
+    <color name="ds_warning_bg">#362813</color>
+    <color name="ds_error">#EF4444</color>
+    <color name="ds_error_bg">#361B1E</color>
+    <color name="ds_info">#3B82F6</color>
+    <color name="ds_info_bg">#16253B</color>
+    <color name="ds_text_primary">#F8FAFC</color>
+    <color name="ds_text_secondary">#94A3B8</color>
+    <color name="ds_text_muted">#64748B</color>
+
+    <!-- dsBilling Official SaaS Dark Theme Branding & Colors -->
+    <color name="brand_primary">#3B82F6</color>
+    <color name="brand_secondary">#1D4ED8</color>
+    <color name="brand_navy">#0B132B</color>
+    <color name="brand_accent">#00C8E8</color>
+
+    <color name="genie_primary">#3B82F6</color>
+    <color name="genie_dark">#0B132B</color>
+    <color name="genie_dark_surface">#161F36</color>
+    <color name="genie_blue">#3B82F6</color>
+    <color name="genie_blue_dark">#1D4ED8</color>
+    <color name="genie_blue_light">#1E293B</color>
+    <color name="genie_cyan">#00C8E8</color>
+    
+    <!-- Neutral / Backgrounds for Dark Mode -->
+    <color name="genie_bg">#0B132B</color>
+    <color name="genie_card_bg">#161F36</color>
+    <color name="card_surface">#161F36</color>
+    <color name="genie_border">#232E4A</color>
+    <color name="genie_divider">#1C2640</color>
+    <color name="genie_text_primary">#F8FAFC</color>
+    <color name="genie_text_secondary">#94A3B8</color>
+    <color name="genie_text_muted">#64748B</color>
+    <color name="nav_item_unselected">#94A3B8</color>
+    
+    <!-- Status Colors for Dark Mode -->
+    <color name="status_online">#10B981</color>
+    <color name="status_online_bg">#132E24</color>
+    <color name="status_offline">#EF4444</color>
+    <color name="status_offline_bg">#361B1E</color>
+    <color name="status_warning">#F59E0B</color>
+    <color name="status_warning_bg">#362813</color>
+    <color name="status_info">#3B82F6</color>
+    <color name="status_info_bg">#16253B</color>
+    
+    <!-- Signal (Optical Rx Power) Colors for Dark Mode -->
+    <color name="signal_good">#10B981</color>
+    <color name="signal_warning">#F59E0B</color>
+    <color name="signal_bad">#EF4444</color>
+
+    <!-- Modern ISP Palette (Dark Mode) -->
+    <color name="navy_primary">#0B132B</color>
+    <color name="navy_surface">#161F36</color>
+    <color name="brand_purple">#8B5CF6</color>
+    <color name="brand_purple_dark">#6D28D9</color>
+    <color name="brand_purple_light">#261E3B</color>
+    <color name="btn_disabled_bg">#1E293B</color>
+    <color name="btn_disabled_text">#64748B</color>
+    <color name="isp_blue">#3B82F6</color>
+    <color name="isp_blue_light">#1E293B</color>
+    <color name="isp_cyan">#00C8E8</color>
+    <color name="isp_cyan_light">#132B3B</color>
+    <color name="isp_purple">#8B5CF6</color>
+    <color name="isp_purple_light">#261E3B</color>
+    <color name="isp_amber">#F59E0B</color>
+    <color name="isp_amber_light">#362813</color>
+    <color name="isp_emerald">#10B981</color>
+    <color name="isp_emerald_light">#132E24</color>
+    <color name="isp_rose">#EF4444</color>
+    <color name="isp_rose_light">#361B1E</color>
+    
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Login Redesign Theme (Dark Mode) -->
+    <color name="login_navy">#062B61</color>
+    <color name="login_dark_navy">#031A3B</color>
+    <color name="login_primary_blue">#3B82F6</color>
+    <color name="login_bright_blue">#60A5FA</color>
+    <color name="login_light_blue">#1E293B</color>
+    <color name="login_bg">#0B132B</color>
+    <color name="login_text_primary">#F1F5F9</color>
+    <color name="login_text_secondary">#94A3B8</color>
+    <color name="login_border">#2B3B5E</color>
+    <color name="login_border_light">#232E4A</color>
+
+    <!-- Adaptive Semantic Tokens (Dark Mode) -->
+    <color name="outage_alert_bg">#2D1215</color>
+    <color name="outage_alert_border">#7F1D1D</color>
+    <color name="outage_alert_title">#FCA5A5</color>
+    <color name="outage_alert_desc">#FECACA</color>
+
+    <color name="badge_blue_bg">#1E3A5F</color>
+    <color name="badge_blue_border">#254E7F</color>
+    <color name="badge_blue_text">#93C5FD</color>
+    <color name="badge_purple_bg">#2E1D4B</color>
+    <color name="badge_purple_border">#4C2B7A</color>
+    <color name="badge_purple_text">#C4B5FD</color>
+    <color name="badge_orange_bg">#3B2314</color>
+    <color name="badge_orange_border">#6E3E1C</color>
+    <color name="badge_orange_text">#FDBA74</color>
+    <color name="badge_success_border">#1E4E37</color>
+    <color name="badge_success_text">#6EE7B7</color>
+    <color name="badge_danger_border">#69272B</color>
+    <color name="badge_danger_text">#FCA5A5</color>
+    <color name="badge_warning_border">#664B18</color>
+    <color name="badge_warning_text">#FCD34D</color>
+    <color name="badge_cyan_bg">#122D33</color>
+    <color name="badge_cyan_text">#67E8F9</color>
+    <color name="badge_neutral_bg">#1E293B</color>
+    <color name="badge_neutral_border">#334155</color>
+    <color name="badge_neutral_text">#94A3B8</color>
+    <color name="spk_selected_bg">#1A2B4B</color>
+    <color name="spinner_field_bg">#1B2540</color>
+    <color name="spinner_field_border">#334155</color>
+    <color name="status_danger_card_bg">#3C1E22</color>
+    <color name="status_online_card_bg">#1B382B</color>
+</resources>

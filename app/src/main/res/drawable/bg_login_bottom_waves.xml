@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="400dp"
+    android:height="100dp"
+    android:viewportWidth="400"
+    android:viewportHeight="100">
+
+  <!-- Layer 1: Translucent Soft Light Blue Wave -->
+  <path
+      android:pathData="M0,45 C80,10 180,75 280,35 C330,15 370,25 400,30 L400,100 L0,100 Z"
+      android:fillColor="#352080FF"/>
+
+  <!-- Layer 2: Intermediate Azure Wave -->
+  <path
+      android:pathData="M0,60 C90,30 190,85 290,48 C340,30 380,42 400,45 L400,100 L0,100 Z"
+      android:fillColor="#551264F5"/>
+
+  <!-- Layer 3: Vibrant Bottom Wave -->
+  <path
+      android:pathData="M0,72 C70,55 160,95 260,65 C320,48 370,68 400,60 L400,100 L0,100 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="0"
+          android:startY="60"
+          android:endX="400"
+          android:endY="100"
+          android:type="linear">
+        <item android:offset="0.0" android:color="#1687FF"/>
+        <item android:offset="0.6" android:color="#0868F5"/>
+        <item android:offset="1.0" android:color="#044FB8"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>

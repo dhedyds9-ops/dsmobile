@@ -1,0 +1,31 @@
+# ---- Build & IDE ----
+*.iml
+.gradle/
+.kotlin/
+.idea/
+build/
+*/build/
+**/build/
+
+# ---- Local & secrets ----
+local.properties
+*.jks
+*.keystore
+*.p12
+google-services.json
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Distribution artifacts (jangan pernah di-commit) ----
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ---- JVM crash / transient logs ----
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+*.log

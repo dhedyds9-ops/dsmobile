@@ -1,0 +1,2350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/genie_bg">
+
+    <!-- Seamless Deep Navy to Electric Blue Hero Canvas (INETS Modern Header) -->
+    <FrameLayout
+        android:id="@+id/layoutHeaderHero"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_dashboard_hero_modern"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="28dp">
+
+        <!-- 3D Broadcast Transmission Tower with Waves on the Right -->
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="-6dp"
+            android:layout_marginEnd="-10dp"
+            android:src="@drawable/ic_tower_broadcast_mockup"
+            android:contentDescription="Tower Broadcast" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Top Row: Back button & Brand Logo -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/btnHeaderBack"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="Kembali"
+                    android:focusable="true"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_back"
+                    app:tint="@color/white" />
+
+                <ImageView
+                    android:id="@+id/ivDsBillingBrandLogo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Brand Logo"
+                    android:maxWidth="160dp"
+                    android:scaleType="fitStart"
+                    android:src="@drawable/logo_dsbilling_header" />
+            </LinearLayout>
+
+            <!-- Title & Subtitle -->
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Instalasi PSB (Step 1-7)"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:fontFamily="sans-serif-black" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Akurasi Pemasangan Baru Standar ISP"
+                android:textColor="#E0F2FE"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Floating Stepper Card (Overlapping Hero Header) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardStepperFloating"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginTop="-14dp"
+        android:layout_marginBottom="4dp"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="3dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="@color/genie_border"
+        app:cardBackgroundColor="@color/genie_card_bg">
+
+        <LinearLayout
+            android:id="@+id/layoutStepperHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp">
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/stepProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:max="7"
+                android:progress="1"
+                app:trackCornerRadius="3dp"
+                app:indicatorColor="#0866F5"
+                app:trackColor="#E2E8F0" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipStep1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1. Pelanggan"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-bold"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_active"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:id="@+id/chipStep2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="2. Paket"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chipStep3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="3. ODP"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chipStep4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="4. OLT"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chipStep5"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="5. ONT / WiFi"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chipStep6"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="6. Konfirmasi"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chipStep7"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="7. Selesai"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:background="@drawable/bg_stepper_chip_pending"
+                        android:textColor="@color/genie_text_secondary" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Main Content Area Scrollable -->
+    <ScrollView
+        android:id="@+id/scrollContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- ============================================== -->
+            <!-- STEP 1: PILIH PELANGGAN & SPK PENUGASAN       -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tahap 1: Verifikasi Pelanggan &amp; SPK"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Pemasangan baru wajib terikat ke Surat Perintah Kerja (SPK) resmi."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="12sp" />
+
+                <!-- SPK Info Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStep1Spk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvStep1WoNumber"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="SPK #--"
+                                android:textColor="@color/brand_purple"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-black" />
+
+                            <TextView
+                                android:id="@+id/tvStep1StatusBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Belum Dipilih"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp"
+                                android:background="@drawable/bg_badge_warning_pill"
+                                android:textColor="#B45309" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="10dp"
+                            android:background="@color/genie_divider" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Data Pelanggan &amp; Kontak:"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <TextView
+                                android:id="@+id/tvCustomerTypeBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PELANGGAN BARU"
+                                android:textSize="10sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp"
+                                android:background="@drawable/bg_badge_warning_pill"
+                                android:textColor="#B45309" />
+                        </LinearLayout>
+
+                        <!-- Input: Nama Lengkap Pelanggan -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilCustomerName"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Nama Lengkap Pelanggan *"
+                            app:boxCornerRadiusBottomEnd="10dp"
+                            app:boxCornerRadiusBottomStart="10dp"
+                            app:boxCornerRadiusTopEnd="10dp"
+                            app:boxCornerRadiusTopStart="10dp"
+                            app:boxStrokeColor="#0866F5"
+                            app:hintTextColor="#0866F5">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStep1CustomerName"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPersonName|textCapWords"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- Input: Nomor Telepon / WhatsApp -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilCustomerPhone"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Nomor Telepon / WhatsApp"
+                            app:boxCornerRadiusBottomEnd="10dp"
+                            app:boxCornerRadiusBottomStart="10dp"
+                            app:boxCornerRadiusTopEnd="10dp"
+                            app:boxCornerRadiusTopStart="10dp"
+                            app:boxStrokeColor="#0866F5"
+                            app:hintTextColor="#0866F5">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStep1CustomerPhone"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="phone"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- Input: Alamat Pemasangan -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilCustomerAddress"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Alamat Lengkap Pemasangan"
+                            app:boxCornerRadiusBottomEnd="10dp"
+                            app:boxCornerRadiusBottomStart="10dp"
+                            app:boxCornerRadiusTopEnd="10dp"
+                            app:boxCornerRadiusTopStart="10dp"
+                            app:boxStrokeColor="#0866F5"
+                            app:hintTextColor="#0866F5">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStep1CustomerAddress"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textMultiLine|textCapSentences"
+                                android:minLines="2"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <!-- Button to select from Work Order List -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSelectAssignedWo"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="6dp"
+                                android:text="Pilih SPK"
+                                android:textColor="@color/brand_purple"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                app:icon="@drawable/ic_work_order"
+                                app:iconTint="@color/brand_purple"
+                                app:strokeColor="@color/brand_purple"
+                                app:cornerRadius="10dp" />
+
+                            <!-- Button to search registered customer in dsBilling -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSearchExistingCustomer"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="6dp"
+                                android:text="Pelanggan"
+                                android:textColor="#0866F5"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                app:icon="@drawable/ic_user"
+                                app:iconTint="#0866F5"
+                                app:strokeColor="#0866F5"
+                                app:cornerRadius="10dp" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Security Note Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/status_warning_bg"
+                    app:strokeColor="@color/badge_warning_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_shield"
+                            app:tint="#D97706" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="10dp"
+                            android:text="SOP Jaringan: Pemasangan tanpa SPK resmi dilarang untuk mencegah ONT liar dan menjamin validitas tagihan pelanggan."
+                            android:textColor="@color/badge_warning_text"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 2: PILIH / UBAH PAKET LAYANAN            -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStep2Main"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1.5dp"
+                    app:strokeColor="@color/genie_border"
+                    app:cardBackgroundColor="@color/genie_card_bg">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- Header with circular icon badge -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="14dp">
+
+                            <FrameLayout
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_circle_badge_step">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_layers_package"
+                                    app:tint="#0866F5"
+                                    android:contentDescription="Paket" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Tahap 2: Pilih / Ubah Paket Layanan"
+                                    android:textColor="#09265E"
+                                    android:textSize="15sp"
+                                    android:fontFamily="sans-serif-bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Teknisi dapat menyesuaikan paket jika pelanggan meminta perubahan kecepatan di lapangan."
+                                    android:textColor="@color/genie_text_secondary"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Loading Indicator -->
+                        <ProgressBar
+                            android:id="@+id/progressServiceProfiles"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginVertical="12dp"
+                            android:visibility="gone" />
+
+                        <!-- Empty / Error State -->
+                        <LinearLayout
+                            android:id="@+id/layoutEmptyProfiles"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:padding="16dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/tvEmptyProfilesMessage"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Belum ada profil paket yang termuat."
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRetryProfiles"
+                                style="@style/Widget.MaterialComponents.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Muat Ulang Paket"
+                                android:textColor="#0866F5"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- List of Service Profiles -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvServiceProfiles"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            android:layout_marginBottom="12dp" />
+
+                        <!-- Akun PPPoE Dial-Up (Otomatis / Kustom) matching reference image -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardStep2Pppoe"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="#DBEAFE"
+                            app:cardBackgroundColor="@color/ds_surface_variant">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="14dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:layout_marginBottom="10dp">
+
+                                    <ImageView
+                                        android:layout_width="16dp"
+                                        android:layout_height="16dp"
+                                        android:src="@drawable/ic_user"
+                                        app:tint="#0866F5"
+                                        android:contentDescription="PPPoE" />
+
+                                    <TextView
+                                        android:id="@+id/tvStep2CredentialTitle"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:text="Akun PPPoE Dial-Up (Otomatis / Kustom)"
+                                        android:textColor="#0866F5"
+                                        android:textSize="12sp"
+                                        android:fontFamily="sans-serif-bold" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvStep2CredentialSubtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
+                                    android:text="Kredensial dial-up untuk koneksi pelanggan."
+                                    android:textColor="@color/genie_text_secondary"
+                                    android:textSize="11sp"
+                                    android:visibility="gone" />
+
+                                <com.google.android.material.textfield.TextInputLayout
+                                    android:id="@+id/tilStep2PppoeUsername"
+                                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:hint="PPPoE Username"
+                                    app:boxCornerRadiusTopStart="10dp"
+                                    app:boxCornerRadiusTopEnd="10dp"
+                                    app:boxCornerRadiusBottomStart="10dp"
+                                    app:boxCornerRadiusBottomEnd="10dp"
+                                    app:boxStrokeColor="#0866F5"
+                                    app:startIconDrawable="@drawable/ic_user"
+                                    app:startIconTint="#64748B">
+
+                                    <com.google.android.material.textfield.TextInputEditText
+                                        android:id="@+id/etStep2PppoeUsername"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:inputType="text"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="13sp" />
+                                </com.google.android.material.textfield.TextInputLayout>
+
+                                <com.google.android.material.textfield.TextInputLayout
+                                    android:id="@+id/tilStep2PppoePassword"
+                                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:hint="PPPoE Password"
+                                    app:boxCornerRadiusTopStart="10dp"
+                                    app:boxCornerRadiusTopEnd="10dp"
+                                    app:boxCornerRadiusBottomStart="10dp"
+                                    app:boxCornerRadiusBottomEnd="10dp"
+                                    app:boxStrokeColor="#0866F5"
+                                    app:startIconDrawable="@drawable/ic_shield_security"
+                                    app:startIconTint="#64748B"
+                                    app:passwordToggleEnabled="true"
+                                    app:passwordToggleTint="#64748B">
+
+                                    <com.google.android.material.textfield.TextInputEditText
+                                        android:id="@+id/etStep2PppoePassword"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:inputType="textPassword"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="13sp" />
+                                </com.google.android.material.textfield.TextInputLayout>
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 3: PILIH ODP & PORT ODP                  -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tahap 3: Pilih Titik Distribusi ODP"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Tentukan ODP terdekat dan nomor port dropcore pelanggan."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="12sp" />
+
+                <!-- ODP Selector Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ODP Terpilih"
+                            android:textColor="@color/genie_text_muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvStep3SelectedOdp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Belum Ada ODP Terpilih"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="15sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <TextView
+                            android:id="@+id/tvStep3OdpDetails"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Kapasitas port: --"
+                            android:textColor="@color/genie_text_secondary"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnOpenOdpPicker"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
+                            android:layout_marginTop="12dp"
+                            android:text="Cari &amp; Pilih ODP Wilayah"
+                            android:textColor="@color/brand_purple"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold"
+                            app:icon="@drawable/ic_pin_drop"
+                            app:iconTint="@color/brand_purple"
+                            app:strokeColor="@color/brand_purple"
+                            app:cornerRadius="10dp" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Port ODP Selector -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Nomor Port ODP yang Dicolok"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="Nomor Port ODP (1 - 16)"
+                            app:boxStrokeColor="@color/brand_purple">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStep3OdpPort"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"
+                                android:text="1"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 4: PILIH OLT & PON PORT                  -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tahap 4: Hubungkan ke OLT &amp; Port PON"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Pilih perangkat OLT induk dan interface PON tempat ODP tersambung."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="12sp" />
+
+                <!-- OLT Spinner Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Pilih OLT Wilayah"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <Spinner
+                            android:id="@+id/spinnerStep4Olt"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_spinner_border" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- PON Port Selector Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Nomor Port PON OLT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="Nomor Port PON (Kosongkan = Pindai Semua Port)"
+                            app:boxStrokeColor="@color/brand_purple">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStep4PonPort"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="14sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card Deteksi Otomatis & Scan Barcode SN ONT di Tahap 4 -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Pencarian &amp; Deteksi SN ONT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Deteksi otomatis modem yang baru dicolok di Port PON ini atau scan barcode stiker ONT."
+                            android:textColor="@color/genie_text_secondary"
+                            android:textSize="11.5sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnStep4DetectOlt"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:text="Deteksi OLT"
+                                android:textColor="#0866F5"
+                                android:textSize="12sp"
+                                app:icon="@drawable/ic_refresh"
+                                app:iconTint="#0866F5"
+                                app:strokeColor="#0866F5"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnStep4ScanBarcode"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="8dp"
+                                android:text="Scan Barcode"
+                                android:textColor="#0866F5"
+                                android:textSize="12sp"
+                                app:icon="@drawable/ic_scan_qr"
+                                app:iconTint="#0866F5"
+                                app:strokeColor="#0866F5"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+
+                        <!-- Selected / Detected SN Card in Step 4 -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardStep4DetectedSn"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:visibility="gone"
+                            app:cardBackgroundColor="#F0FDF4"
+                            app:strokeColor="#86EFAC"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="10dp"
+                            app:cardElevation="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
+
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:src="@drawable/ic_check_circle_green"
+                                    tools:ignore="ContentDescription" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="SN Terpilih (Mengalir ke Tahap 5):"
+                                        android:textColor="#166534"
+                                        android:textSize="11sp"
+                                        android:fontFamily="sans-serif-medium" />
+
+                                    <TextView
+                                        android:id="@+id/tvStep4SelectedSn"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="ZTEGC8B1A2C3"
+                                        android:textColor="#15803D"
+                                        android:textSize="14sp"
+                                        android:fontFamily="sans-serif-black" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 5: REGISTRASI ONT, WI-FI & MATERIAL       -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tahap 5: Registrasi ONT, Wi-Fi &amp; Material"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Lengkapi serial number ONT fisik, SSID awal, kredensial PPPoE, dan material pemakaian."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="12sp" />
+
+                <!-- Card A: Registrasi ONT Fisik -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="A. Registrasi Perangkat ONT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilSn"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Serial Number (SN) ONT"
+                            app:endIconMode="custom"
+                            app:endIconDrawable="@drawable/ic_scan_qr"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etSn"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textCapCharacters"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnScanBarcode"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:text="Scan Barcode"
+                                android:textSize="12sp"
+                                app:icon="@drawable/ic_scan_qr"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPasteSn"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="8dp"
+                                android:text="Tempel SN"
+                                android:textSize="12sp"
+                                app:icon="@drawable/ic_copy"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+
+                        <!-- Vendor / Model Selection -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:hint="Model ONT (ZTE F609, Huawei, dll)"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etModel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="ZTE F609"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- MAC Address Optional -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="MAC Address (Opsional)"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etMac"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textCapCharacters"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card B: Konfigurasi Wi-Fi -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="B. Konfigurasi Wi-Fi Awal"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <!-- Mode Keamanan Wi-Fi Selector -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Mode Keamanan Wi-Fi"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-medium" />
+
+                        <Spinner
+                            android:id="@+id/spinnerWifiSecurityMode"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_spinner_border" />
+
+                        <!-- Hotspot / Open Wi-Fi Info Banner -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardWifiOpenInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:visibility="gone"
+                            app:cardBackgroundColor="#EFF6FF"
+                            app:strokeColor="#BFDBFE"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="10dp"
+                                android:text="Mode Terbuka Aktif: Wi-Fi tanpa password. Pengguna dapat langsung terhubung dan diarahkan ke login voucher Hotspot."
+                                android:textColor="#1E40AF"
+                                android:textSize="11.5sp" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="Nama SSID Wi-Fi"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etSsid"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="INETS_WiFi"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilWifiPassword"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="Password Wi-Fi (Min 8 karakter)"
+                            app:passwordToggleEnabled="true"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etWifiPassword"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword"
+                                android:text="12345678"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card C: Akun PPPoE Dial-Up -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/tvStep5CredentialTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="C. Akun PPPoE Dial-Up (Kredensial)"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <TextView
+                            android:id="@+id/tvStep5HotspotHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Layanan Hotspot: Cukup input Username, Password otomatis disamakan."
+                            android:textColor="#059669"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPppoeUsername"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="PPPoE Username"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etPppoeUsername"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPppoePassword"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:hint="PPPoE Password"
+                            app:passwordToggleEnabled="true"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etPppoePassword"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card D: Injeksi IP Host TR-069 OMCI OLT (C-Data) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="D. Injeksi IP Host TR-069 OMCI (C-Data OLT)"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <com.google.android.material.switchmaterial.SwitchMaterial
+                                android:id="@+id/switchTr069AutoConfig"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/layoutTr069Fields"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_marginTop="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="OLT akan otomatis mengirim perintah OMCI ipconfig (ip-index 2) dan tr069-server ke modem agar ONT langsung terhubung ke GenieACS tanpa setting manual."
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="11sp" />
+
+                            <RadioGroup
+                                android:id="@+id/rgTr069Mode"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rbTr069Dhcp"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:checked="true"
+                                    android:text="DHCP (Otomatis)"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="12sp" />
+
+                                <RadioButton
+                                    android:id="@+id/rbTr069Static"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Static IP"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="12sp" />
+                            </RadioGroup>
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:hint="VLAN Management TR-069"
+                                app:boxStrokeColor="@color/genie_blue">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etTr069Vlan"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:text="901"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <LinearLayout
+                                android:id="@+id/layoutTr069StaticInputs"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone"
+                                android:layout_marginTop="6dp">
+
+                                <com.google.android.material.textfield.TextInputLayout
+                                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:hint="IP Static TR-069 (misal: 10.10.10.55)"
+                                    app:boxStrokeColor="@color/genie_blue">
+
+                                    <com.google.android.material.textfield.TextInputEditText
+                                        android:id="@+id/etTr069StaticIp"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:inputType="text"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="13sp" />
+                                </com.google.android.material.textfield.TextInputLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.textfield.TextInputLayout
+                                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:hint="Subnet Mask"
+                                        app:boxStrokeColor="@color/genie_blue">
+
+                                        <com.google.android.material.textfield.TextInputEditText
+                                            android:id="@+id/etTr069Netmask"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:inputType="text"
+                                            android:text="255.255.255.0"
+                                            android:textColor="@color/genie_text_primary"
+                                            android:textSize="13sp" />
+                                    </com.google.android.material.textfield.TextInputLayout>
+
+                                    <com.google.android.material.textfield.TextInputLayout
+                                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:layout_marginStart="8dp"
+                                        android:hint="Gateway"
+                                        app:boxStrokeColor="@color/genie_blue">
+
+                                        <com.google.android.material.textfield.TextInputEditText
+                                            android:id="@+id/etTr069Gateway"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:inputType="text"
+                                            android:textColor="@color/genie_text_primary"
+                                            android:textSize="13sp" />
+                                    </com.google.android.material.textfield.TextInputLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card E: Pengukuran Redaman RX -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="E. Hasil Pengukuran Redaman Optik (RX)"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Nilai Redaman Rx (dBm, misal: -20.5)"
+                            app:boxStrokeColor="@color/genie_blue">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etOpticalPower"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberSigned|numberDecimal"
+                                android:text="-20.5"
+                                android:textColor="@color/genie_text_primary"
+                                android:textSize="13sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card F: Material Lapangan -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="F. Pemakaian Material Lapangan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="Dropcore (m)"
+                                app:boxStrokeColor="@color/genie_blue">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etDropcoreMeters"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:text="75"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="10dp"
+                                android:hint="Fast Connector (pcs)"
+                                app:boxStrokeColor="@color/genie_blue">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etFastConnectorQty"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:text="2"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 6: KONFIRMASI & REVIEW (8 KELOMPOK)       -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tahap 6: Konfirmasi &amp; Review Instalasi"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-black" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Verifikasi seluruh 8 kelompok parameter lapangan sebelum eksekusi ke OLT &amp; GenieACS."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="12sp" />
+
+                <!-- Group 1: SPK & Pelanggan -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="1. SPK &amp; Pelanggan"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <TextView
+                                android:id="@+id/btnEditStep1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ubah"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:padding="4dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvReviewCustomer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Group 2: Paket Layanan -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="2. Paket Layanan"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <TextView
+                                android:id="@+id/btnEditStep2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ubah"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:padding="4dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvReviewPackage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Group 3 & 4: Titik ODP & OLT PON -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="3 &amp; 4. Jalur Optik (ODP &amp; OLT)"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <TextView
+                                android:id="@+id/btnEditStep3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ubah"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:padding="4dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvReviewOdpOlt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Group 5 & 6: ONT, WiFi & PPPoE -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="5 &amp; 6. Modem ONT, Wi-Fi &amp; PPPoE"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <TextView
+                                android:id="@+id/btnEditStep5"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ubah"
+                                android:textColor="@color/genie_blue"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:padding="4dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvReviewOnt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Group 7 & 8: Redaman & Material -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="7 &amp; 8. Redaman RX &amp; Material Terpakai"
+                            android:textColor="@color/genie_blue"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <TextView
+                            android:id="@+id/tvReviewMaterial"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Final Activate Button (Triggers Confirmation Dialog & Step 7) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFinalActivate"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="⚡ AKTIFKAN &amp; SELESAIKAN INSTALASI"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-black"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="#16A36A"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp" />
+
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- STEP 7: HASIL AKHIR & STATUS PROVISIONING      -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layoutStep7"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- Header Status Badge -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <ImageView
+                        android:id="@+id/ivResultIcon"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="#16A36A" />
+
+                    <TextView
+                        android:id="@+id/tvResultTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Instalasi PSB Berhasil!"
+                        android:textColor="@color/navy_primary"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-black" />
+
+                    <TextView
+                        android:id="@+id/tvResultSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Perangkat ONT &amp; layanan telah terdaftar di sistem dsBilling"
+                        android:textColor="@color/genie_text_secondary"
+                        android:textSize="12sp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <!-- Provisioning Status Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1.5dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="STATUS SINKRONISASI AKTUAL"
+                            android:textColor="@color/genie_blue"
+                            android:textSize="11sp"
+                            android:fontFamily="sans-serif-black"
+                            android:letterSpacing="0.05" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="10dp"
+                            android:background="@color/genie_divider" />
+
+                        <!-- Status OLT -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Status Port PON OLT"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvStatusOlt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TERHUBUNG &amp; TERDAFTAR"
+                                android:textColor="#16A36A"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Status GenieACS NBI -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Provisioning GenieACS"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvStatusGenieAcs"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PROVISIONED"
+                                android:textColor="#16A36A"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Status TR-069 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Registrasi TR-069"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvStatusTr069"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="ONLINE / INFORM READY"
+                                android:textColor="#16A36A"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="10dp"
+                            android:background="@color/genie_divider" />
+
+                        <!-- Detail ONT & Service -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Serial Number ONT:"
+                            android:textColor="@color/genie_text_muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvResultSn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="--"
+                            android:textColor="@color/genie_blue"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Pelanggan &amp; Layanan:"
+                            android:textColor="@color/genie_text_muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvResultCustomer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="--"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Status Penugasan SPK:"
+                            android:textColor="@color/genie_text_muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvResultWorkOrder"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="SELESAI (RESOLVED)"
+                            android:textColor="#16A36A"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Failure / Error Card (Visible if error occurs) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardErrorResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/status_offline_bg"
+                    app:strokeColor="@color/badge_danger_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Peringatan Provisioning:"
+                            android:textColor="#DC2626"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <TextView
+                            android:id="@+id/tvErrorMessage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Terjadi kendala saat menyinkronkan data ke OLT / GenieACS."
+                            android:textColor="@color/badge_danger_text"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRetryProvisioning"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="10dp"
+                            android:text="Coba Ulang Provisioning"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            app:cornerRadius="8dp"
+                            app:backgroundTint="#DC2626" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Action Buttons: Buka Diagnostik & Selesai -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenDiagnostic"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Buka Diagnostik"
+                        android:textColor="@color/genie_blue"
+                        android:textSize="13sp"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/genie_blue" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFinishWizard"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
+                        android:text="Selesai &amp; Dashboard"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        app:cornerRadius="10dp"
+                        app:backgroundTint="#0866F5" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Stepper Navigation Footer -->
+    <LinearLayout
+        android:id="@+id/layoutBottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/genie_card_bg"
+        android:elevation="8dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrevStep"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="← Sebelumnya"
+            android:textSize="13sp"
+            android:textColor="#0866F5"
+            android:fontFamily="sans-serif-bold"
+            app:cornerRadius="12dp"
+            app:strokeWidth="1.5dp"
+            app:strokeColor="#0866F5"
+            android:visibility="invisible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNextStep"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="Selanjutnya →"
+            android:textSize="13sp"
+            android:textColor="@color/white"
+            android:fontFamily="sans-serif-bold"
+            app:cornerRadius="12dp"
+            app:backgroundTint="#0866F5" />
+
+    </LinearLayout>
+
+</LinearLayout>

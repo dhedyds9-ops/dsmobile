@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================================= -->
+    <!-- UNIFIED dsBilling MOBILE DESIGN SYSTEM (MD3 TOKENS)                        -->
+    <!-- ========================================================================= -->
+    <color name="ds_primary">#1769D2</color>
+    <color name="ds_primary_dark">#0F4EA0</color>
+    <color name="ds_secondary">#EAF2FF</color>
+    <color name="ds_secondary_dark">#D2E3FC</color>
+    <color name="ds_background">#F6F8FC</color>
+    <color name="ds_surface">#FFFFFF</color>
+    <color name="ds_surface_variant">#F1F5F9</color>
+    <color name="ds_border">#E2E8F0</color>
+    <color name="ds_divider">#EDF2F7</color>
+    <color name="ds_header_bg">#FFFFFF</color>
+    <color name="ds_header_title">#172033</color>
+    <color name="ds_header_icon">#172033</color>
+    <color name="ds_success">#16A36A</color>
+    <color name="ds_success_bg">#E8F7F0</color>
+    <color name="ds_warning">#E99B23</color>
+    <color name="ds_warning_bg">#FEF5E7</color>
+    <color name="ds_error">#DC3545</color>
+    <color name="ds_error_bg">#FDECEE</color>
+    <color name="ds_info">#1769D2</color>
+    <color name="ds_info_bg">#EAF2FF</color>
+    <color name="ds_text_primary">#172033</color>
+    <color name="ds_text_secondary">#718096</color>
+    <color name="ds_text_muted">#A0AEC0</color>
+
+    <!-- dsBilling Official SaaS Brand Identity (Electric Blue & Navy) -->
+    <color name="brand_primary">#1769D2</color>
+    <color name="brand_secondary">#EAF2FF</color>
+    <color name="brand_navy">#172033</color>
+    <color name="brand_accent">#00C8E8</color>
+
+    <color name="genie_primary">#1264F5</color>
+    <color name="genie_dark">#0B1736</color>
+    <color name="genie_dark_surface">#142145</color>
+    <color name="genie_blue">#1264F5</color>
+    <color name="genie_blue_dark">#1745B8</color>
+    <color name="genie_blue_light">#EBF3FF</color>
+    <color name="genie_cyan">#00C8E8</color>
+    
+    <!-- Neutral / Backgrounds (Light Mode) -->
+    <color name="genie_bg">#F4F7FC</color>
+    <color name="genie_card_bg">#FFFFFF</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="genie_border">#E2E8F0</color>
+    <color name="genie_divider">#EDF2F7</color>
+    <color name="genie_text_primary">#17233D</color>
+    <color name="genie_text_secondary">#718096</color>
+    <color name="genie_text_muted">#A0AEC0</color>
+    <color name="nav_item_unselected">#718096</color>
+    
+    <!-- Status Colors -->
+    <color name="status_online">#10B981</color>
+    <color name="status_online_bg">#DEF7EC</color>
+    <color name="status_offline">#EF4444</color>
+    <color name="status_offline_bg">#FDE8E8</color>
+    <color name="status_warning">#F59E0B</color>
+    <color name="status_warning_bg">#FEF3C7</color>
+    <color name="status_info">#1264F5</color>
+    <color name="status_info_bg">#EFF6FF</color>
+    
+    <!-- Signal (Optical Rx Power) Colors -->
+    <color name="signal_good">#10B981</color>
+    <color name="signal_warning">#F59E0B</color>
+    <color name="signal_bad">#EF4444</color>
+
+    <!-- Modern ISP Palette (MD3) -->
+    <color name="navy_primary">#0B1736</color>
+    <color name="navy_surface">#142145</color>
+    <color name="brand_purple">#7E3BF2</color>
+    <color name="brand_purple_dark">#6927DA</color>
+    <color name="brand_purple_light">#F4EFFF</color>
+    <color name="btn_disabled_bg">#E2E8F0</color>
+    <color name="btn_disabled_text">#94A3B8</color>
+    <color name="isp_blue">#1264F5</color>
+    <color name="isp_blue_light">#EBF3FF</color>
+    <color name="isp_cyan">#00C8E8</color>
+    <color name="isp_cyan_light">#E1F8FD</color>
+    <color name="isp_purple">#7E3BF2</color>
+    <color name="isp_purple_light">#F4EFFF</color>
+    <color name="isp_amber">#F59E0B</color>
+    <color name="isp_amber_light">#FEF7EC</color>
+    <color name="isp_emerald">#10B981</color>
+    <color name="isp_emerald_light">#E6FBF5</color>
+    <color name="isp_rose">#EF4444</color>
+    <color name="isp_rose_light">#FEE2E2</color>
+    
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Dark Modern Theme for WiFiman Speed Test -->
+    <color name="wifiman_bg">#1C1D21</color>
+    <color name="wifiman_surface">#27292F</color>
+    <color name="wifiman_surface_secondary">#30333A</color>
+    <color name="wifiman_card">#27292F</color>
+    <color name="wifiman_border">#373A43</color>
+    <color name="wifiman_blue">#438FF5</color>
+    <color name="wifiman_cyan">#54B9E8</color>
+    <color name="wifiman_purple">#B779E5</color>
+    <color name="wifiman_green">#35C77A</color>
+    <color name="wifiman_orange">#F0A83B</color>
+    <color name="wifiman_red">#E85D68</color>
+    <color name="wifiman_text_primary">#FFFFFF</color>
+    <color name="wifiman_text_secondary">#A9ADB7</color>
+    <color name="wifiman_text_muted">#686C78</color>
+
+    <!-- Login Redesign Theme (Official Reference) -->
+    <color name="login_navy">#062B61</color>
+    <color name="login_dark_navy">#031A3B</color>
+    <color name="login_primary_blue">#0868F5</color>
+    <color name="login_bright_blue">#1687FF</color>
+    <color name="login_light_blue">#E5EEFF</color>
+    <color name="login_bg">#F2F6FF</color>
+    <color name="login_text_primary">#12366F</color>
+    <color name="login_text_secondary">#6682B3</color>
+    <color name="login_border">#C9D9F5</color>
+    <color name="login_border_light">#E5EEFF</color>
+
+    <!-- Adaptive Semantic Tokens (Light Mode) -->
+    <color name="outage_alert_bg">#FEF2F2</color>
+    <color name="outage_alert_border">#FECACA</color>
+    <color name="outage_alert_title">#991B1B</color>
+    <color name="outage_alert_desc">#B91C1C</color>
+
+    <color name="badge_blue_bg">#DBEAFE</color>
+    <color name="badge_blue_border">#BFDBFE</color>
+    <color name="badge_blue_text">#1D4ED8</color>
+    <color name="badge_purple_bg">#EDE9FE</color>
+    <color name="badge_purple_border">#DDD6FE</color>
+    <color name="badge_purple_text">#6D28D9</color>
+    <color name="badge_orange_bg">#FFEDD5</color>
+    <color name="badge_orange_border">#FDBA74</color>
+    <color name="badge_orange_text">#C2410C</color>
+    <color name="badge_success_border">#BBF7D0</color>
+    <color name="badge_success_text">#15803D</color>
+    <color name="badge_danger_border">#FECACA</color>
+    <color name="badge_danger_text">#DC2626</color>
+    <color name="badge_warning_border">#FDE68A</color>
+    <color name="badge_warning_text">#B45309</color>
+    <color name="badge_cyan_bg">#F0FDFA</color>
+    <color name="badge_cyan_text">#0369A1</color>
+    <color name="badge_neutral_bg">#F9FAFB</color>
+    <color name="badge_neutral_border">#E5E7EB</color>
+    <color name="badge_neutral_text">#475569</color>
+    <color name="spk_selected_bg">#EFF6FF</color>
+    <color name="spinner_field_bg">#F8FAFC</color>
+    <color name="spinner_field_border">#CBD5E1</color>
+    <color name="status_danger_card_bg">#FEE2E2</color>
+    <color name="status_online_card_bg">#DCFCE7</color>
+</resources>

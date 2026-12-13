@@ -1,0 +1,73 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="140dp"
+    android:viewportWidth="140"
+    android:viewportHeight="140">
+
+    <!-- Glowing Background Aura -->
+    <path
+        android:fillColor="#2500C8E8"
+        android:pathData="M95,35m-25,0a25,25 0 1,1 50,0a25,25 0 1,1 -50,0" />
+
+    <!-- Radio Waves Left -->
+    <path
+        android:strokeColor="#7000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M83,26 C76,31 76,39 83,44" />
+    <path
+        android:strokeColor="#A000E5FF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M76,19 C66,28 66,47 76,56" />
+
+    <!-- Radio Waves Right -->
+    <path
+        android:strokeColor="#7000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M107,26 C114,31 114,39 107,44" />
+    <path
+        android:strokeColor="#A000E5FF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M114,19 C124,28 124,47 114,56" />
+
+    <!-- City Buildings Silhouettes in Background -->
+    <path
+        android:fillColor="#400A2566"
+        android:pathData="M50,140 V95 h16 V140 z M68,140 V82 h20 V140 z M110,140 V88 h18 V140 z M126,140 V102 h14 V140 z"/>
+
+    <!-- Tower Transmitter Sphere -->
+    <path
+        android:fillColor="#FF00E5FF"
+        android:pathData="M95,35m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+
+    <!-- Main Tower Lattice Legs -->
+    <path
+        android:strokeColor="#EEFFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M95,40 L72,138 M95,40 L118,138" />
+
+    <!-- Tower Horizontal Struts -->
+    <path
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M89,64 L101,64 M84,84 L106,84 M79,104 L111,104 M74,124 L116,124" />
+
+    <!-- Tower Diagonal X-Braces -->
+    <path
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M89,64 L106,84 M101,64 L84,84 M84,84 L111,104 M106,84 L79,104 M79,104 L116,124 M111,104 L74,124" />
+</vector>

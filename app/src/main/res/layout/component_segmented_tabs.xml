@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutSegmentedTabsContainer"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_badge_tag"
+    android:backgroundTint="@color/ds_surface_variant"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <!-- Tab 1 -->
+    <TextView
+        android:id="@+id/tabItem1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_role_pill"
+        android:backgroundTint="@color/ds_primary"
+        android:gravity="center"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="Semua" />
+
+    <!-- Tab 2 -->
+    <TextView
+        android:id="@+id/tabItem2"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="PPPoE" />
+
+    <!-- Tab 3 (Optional) -->
+    <TextView
+        android:id="@+id/tabItem3"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="Hotspot" />
+
+</LinearLayout>

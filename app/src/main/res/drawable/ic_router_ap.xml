@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+  <!-- Antenna waves -->
+  <path
+      android:fillColor="#00000000"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:pathData="M14,8 C16.5,5.5 19.5,5.5 22,8 M16,11 C17.5,9.5 18.5,9.5 20,11" />
+  <!-- Router body -->
+  <path
+      android:fillColor="#00000000"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="2"
+      android:strokeLineJoin="round"
+      android:pathData="M6,16 L30,16 C31.1,16 32,16.9 32,18 L32,24 C32,25.1 31.1,26 30,26 L6,26 C4.9,26 4,25.1 4,24 L4,18 C4,16.9 4.9,16 6,16 Z" />
+  <!-- Indicator dots -->
+  <path
+      android:fillColor="#35C77A"
+      android:pathData="M8,21 A1.5,1.5 0 1,0 8,21.01 Z M13,21 A1.5,1.5 0 1,0 13,21.01 Z M18,21 A1.5,1.5 0 1,0 18,21.01 Z" />
+</vector>

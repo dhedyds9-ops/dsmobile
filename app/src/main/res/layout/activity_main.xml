@@ -1,0 +1,2282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/genie_bg">
+
+    <!-- Top App Bar: Seamless Deep Navy matching Hero canvas -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#09183E"
+        app:elevation="0dp">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:paddingTop="4dp"
+            android:background="#09183E"
+            app:contentInsetStart="16dp"
+            app:contentInsetEnd="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Brand Identity: Web Logo with smart fallback -->
+                <LinearLayout
+                    android:id="@+id/layoutBrandHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Web Logo Image (Height 36dp, flexible width up to 160dp matching web logo) -->
+                    <ImageView
+                        android:id="@+id/ivDsBillingBrandLogo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:maxWidth="160dp"
+                        android:adjustViewBounds="true"
+                        android:scaleType="fitStart"
+                        android:src="@drawable/logo_dsbilling_header"
+                        android:contentDescription="Brand Logo" />
+
+                    <!-- Fallback Text: hidden by default when full brand logo is loaded -->
+                    <LinearLayout
+                        android:id="@+id/layoutBrandText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvHeaderBrandName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="dsBilling"
+                            android:textColor="@color/white"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHeaderBrandSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ISP Management"
+                            android:textColor="#94A3B8"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- Notification Bell with Red Badge -->
+                <FrameLayout
+                    android:id="@+id/btnNotificationContainer"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="8dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/btnNotifications"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_action_notifications"
+                        app:tint="#F1F5F9"
+                        android:contentDescription="Notifikasi" />
+
+                    <TextView
+                        android:id="@+id/tvNotificationBadge"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_badge_notification"
+                        android:gravity="center"
+                        android:textColor="#FFFFFF"
+                        android:textSize="8sp"
+                        android:textStyle="bold"
+                        android:visibility="visible"
+                        tools:text="" />
+                </FrameLayout>
+
+                <!-- Profile Circular Avatar with Online Green Dot -->
+                <FrameLayout
+                    android:id="@+id/btnServerConfig"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/ivHeaderProfileAvatar"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_circle_avatar"
+                        android:clipToOutline="true"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_user"
+                        app:tint="@color/white"
+                        android:contentDescription="Profil" />
+
+                    <!-- Live Green Online Dot Badge -->
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="2dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_dot_online" />
+                </FrameLayout>
+
+                <!-- Retained hidden views for backward compatibility with existing Kotlin code -->
+                <ImageView android:id="@+id/ivGenieLogo" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvAppTitle" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvServerStatus" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <ImageButton android:id="@+id/btnThemeToggle" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            </LinearLayout>
+        </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Main Content Container with bottom margin for BottomNavigationView -->
+    <FrameLayout
+        android:id="@+id/containerMain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="64dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- ======================================================== -->
+        <!-- 1. DASHBOARD VIEW (Default Tab: nav_home)               -->
+        <!-- ======================================================== -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/layoutDashboard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="40dp">
+
+                <!-- Staff Hero Header Component -->
+                <include
+                    android:id="@+id/includeHeader"
+                    layout="@layout/include_main_header" />
+
+                <!-- Technician 6-Grid Menu & Daily Summary Component -->
+                <include
+                    android:id="@+id/includeQuickActions"
+                    layout="@layout/include_main_quick_actions" />
+
+                <!-- ==================================================== -->
+                <!-- SECTION: Operational Statistics (Floating 2x2 Grid)  -->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-28dp"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <!-- Row 1: KPI 1 (Pelanggan / PPPoE) & KPI 2 (OLT Online) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <!-- KPI 1 Card (Pendapatan PPPoE & Langganan) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardKpi1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_margin="3dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:strokeWidth="0dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_kpi_card_pelanggan"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
+
+                                <FrameLayout
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:background="@drawable/bg_stat_card_total"
+                                    android:backgroundTint="@color/isp_blue_light">
+
+                                    <ImageView
+                                        android:id="@+id/ivKpi1Icon"
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_finance"
+                                        app:tint="@color/isp_blue"
+                                        android:contentDescription="Pendapatan" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpi1Label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Pendapatan"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi1Count"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Rp 0"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="15sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        tools:text="Rp 0" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi1Growth"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0%"
+                                        android:textColor="@color/status_online"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold"
+                                        android:visibility="gone" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi1Sub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:text="PPPoE &amp; Langganan"
+                                        android:textColor="@color/genie_text_secondary"
+                                        android:textSize="10sp"
+                                        android:maxLines="1"
+                                        android:ellipsize="end" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- KPI 2 Card (Pendapatan Voucher) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardKpi2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_margin="3dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:strokeWidth="0dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_kpi_card_olt"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
+
+                                <FrameLayout
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:background="@drawable/bg_stat_card_total"
+                                    android:backgroundTint="@color/isp_emerald_light">
+
+                                    <ImageView
+                                        android:id="@+id/ivKpi2Icon"
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_credit_card"
+                                        app:tint="@color/brand_purple"
+                                        android:contentDescription="Voucher" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpi2Label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Voucher"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi2Count"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Rp 0"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="15sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        tools:text="Rp 0" />
+
+                                    <ImageView
+                                        android:id="@+id/ivKpi2Badge"
+                                        android:layout_width="0dp"
+                                        android:layout_height="0dp"
+                                        android:visibility="gone" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi2Sub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:text="Pendapatan Voucher"
+                                        android:textColor="@color/genie_text_secondary"
+                                        android:textSize="10sp"
+                                        android:maxLines="1"
+                                        android:ellipsize="end" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+
+                    <!-- Row 2: KPI 3 (Tagihan Unpaid) & KPI 4 (Isolir / Suspend) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <!-- KPI 3 Card (Tagihan) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardKpi3"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_margin="3dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:strokeWidth="0dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_kpi_card_tagihan"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
+
+                                <FrameLayout
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:background="@drawable/bg_stat_card_total"
+                                    android:backgroundTint="@color/isp_amber_light">
+
+                                    <ImageView
+                                        android:id="@+id/ivKpi3Icon"
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_billing"
+                                        app:tint="@color/status_warning"
+                                        android:contentDescription="Tagihan" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpi3Label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Tagihan"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi3Count"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="0 Belum Lunas"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="15sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        tools:text="1 Belum Lunas" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi3Growth"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textColor="@color/status_warning"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold"
+                                        android:visibility="gone" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi3Sub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:text="Belum Dibayar"
+                                        android:textColor="@color/genie_text_secondary"
+                                        android:textSize="10sp"
+                                        android:maxLines="1"
+                                        android:ellipsize="end" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- KPI 4 Card (Isolir / Suspend) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardKpi4"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_margin="3dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:strokeWidth="0dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_kpi_card_onu"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
+
+                                <FrameLayout
+                                    android:layout_width="38dp"
+                                    android:layout_height="38dp"
+                                    android:background="@drawable/bg_stat_card_total"
+                                    android:backgroundTint="@color/status_offline_bg">
+
+                                    <ImageView
+                                        android:id="@+id/ivKpi4Icon"
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/ic_action_isolate"
+                                        app:tint="#DC2626"
+                                        android:contentDescription="Isolir" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpi4Label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Isolir / Suspend"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi4Count"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="0 Suspend"
+                                        android:textColor="@color/genie_text_primary"
+                                        android:textSize="15sp"
+                                        android:textStyle="bold"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        tools:text="0 Suspend" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi4Growth"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textColor="#DC2626"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold"
+                                        android:visibility="gone" />
+
+                                    <TextView
+                                        android:id="@+id/tvKpi4Sub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Pelanggan Terisolir"
+                                        android:textColor="@color/genie_text_secondary"
+                                        android:textSize="10sp"
+                                        android:maxLines="1"
+                                        android:ellipsize="end" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Hidden legacy views retained for compatibility -->
+                <TextView android:id="@+id/tvOperationalSummaryTitle" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/cardStatWorkOrders" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvStatWorkOrdersCount" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/cardStatOnts" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvStatOntsCount" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/cardStatCustody" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvStatCustodyCount" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/cardStatCustomers" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvStatCustomersCount" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
+                <!-- ==================================================== -->
+                <!-- SECTION: Akses Cepat (8 Grid Cards, 2 Rows x 4 Items)-->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:layout_marginTop="26dp"
+                    android:layout_marginBottom="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_lightning"
+                        app:tint="@color/isp_blue"
+                        android:contentDescription="Akses Cepat" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="Akses Cepat"
+                        android:textColor="@color/genie_text_primary"
+                        android:textStyle="bold"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <!-- Row 1 (4 Items: Pelanggan, OLT/ONU, Sensor Pelanggan, Diagnosa ONT) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:weightSum="4">
+
+                    <!-- Action 1: Pelanggan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction1"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_blue_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction1"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_nav_customers"
+                                app:tint="@color/isp_blue"
+                                android:contentDescription="Pelanggan" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Pelanggan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 2: OLT / ONU -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction2"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_emerald_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction2"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_gauge"
+                                app:tint="@color/status_online"
+                                android:contentDescription="OLT / ONU" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="OLT / ONU"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 3: Sensor Pelanggan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction3"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_amber_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction3"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_sensor_users"
+                                app:tint="@color/status_warning"
+                                android:contentDescription="Sensor" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Sensor Pelanggan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 4: Diagnosa ONT -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction4"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_purple_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction4"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_diagnosa_pulse"
+                                app:tint="@color/brand_purple"
+                                android:contentDescription="Diagnosa" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Diagnosa ONT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Row 2 (4 Items: Tagihan, Material, Keuangan, Pengaturan) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:weightSum="4">
+
+                    <!-- Action 5: Tagihan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction5"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_blue_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction5"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_credit_card"
+                                app:tint="@color/isp_blue"
+                                android:contentDescription="Tagihan" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Tagihan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 6: Material -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction6"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_cyan_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction6"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_nav_inventory"
+                                app:tint="@color/genie_cyan"
+                                android:contentDescription="Material" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction6"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Material"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 7: Keuangan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction7"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/isp_emerald_light">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction7"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_wallet_card"
+                                app:tint="@color/status_online"
+                                android:contentDescription="Keuangan" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction7"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Keuangan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 8: Pengaturan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickAction8"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/ds_surface_variant">
+
+                            <ImageView
+                                android:id="@+id/ivQuickAction8"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_server"
+                                app:tint="#0284C7"
+                                android:contentDescription="GenieACS" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickAction8"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="GenieACS"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Row 3 (Ticket Gangguan, User Online, SpeedTest, Peta Jaringan) -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickActionsRow3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:weightSum="4">
+
+                    <!-- Action 9: Ticket Gangguan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionGenieAcs"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/badge_purple_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionGenieAcs"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_work_order"
+                                app:tint="#7C3AED"
+                                android:contentDescription="Ticket" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionGenieAcs"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Ticket Gangguan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 10: User Online -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionUserOnline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_info_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionUserOnline"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_wifi"
+                                app:tint="#2563EB"
+                                android:contentDescription="User Online" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionUserOnline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="User Online"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 11: SpeedTest (WiFiman style) -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionSpeedtest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_warning_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionSpeedtest"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_gauge"
+                                app:tint="#D97706"
+                                android:contentDescription="Speedtest" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionSpeedtest"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="SpeedTest"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+
+                    <!-- Action 12: Peta Jaringan -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionMap"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_online_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionMap"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_map"
+                                app:tint="#16A34A"
+                                android:contentDescription="Peta" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionMap"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Peta Jaringan"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:gravity="center"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:minLines="1"
+                            android:ellipsize="end" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Row 4: Aksi Lapangan Tambahan (Ganti ONT, Cabut ONT, Pasang PSB, Peta ODP) -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickActionsRow4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:weightSum="4"
+                    android:visibility="gone">
+
+                    <!-- Action 13: Ganti ONT -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionSwapOnt"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/badge_cyan_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionSwapOnt"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_action_swap"
+                                app:tint="#0D9488"
+                                android:contentDescription="Ganti ONT" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionSwapOnt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Ganti ONT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <!-- Action 14: Cabut ONT -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionDismantleOnt"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_offline_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionDismantleOnt"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_action_dismantle"
+                                app:tint="#EF4444"
+                                android:contentDescription="Cabut ONT" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionDismantleOnt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Cabut ONT"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <!-- Action 15: Pasang PSB -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionPsb"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_info_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionPsb"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_menu_instalasi"
+                                app:tint="#0866F5"
+                                android:contentDescription="Pasang PSB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionPsb"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Pasang PSB"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <!-- Action 16: Peta ODP (Hidden by default for Reseller) -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionOdp"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:visibility="gone">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/status_online_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionOdp"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_map"
+                                app:tint="#16A34A"
+                                android:contentDescription="Peta ODP" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionOdp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Peta ODP"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <!-- Action 16 (Slot 4): Web Portal (1-Klik SSO Auto-Login) -->
+                    <LinearLayout
+                        android:id="@+id/btnQuickActionWeb"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_stat_card_total"
+                            android:backgroundTint="@color/badge_blue_bg">
+
+                            <ImageView
+                                android:id="@+id/ivQuickActionWeb"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_globe"
+                                app:tint="#4F46E5"
+                                android:contentDescription="Web Portal" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvQuickActionWeb"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Web Portal"
+                            android:textColor="@color/genie_text_primary"
+                            android:textSize="11sp"
+                            android:textAlignment="center"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Hidden legacy action views retained for compatibility -->
+                <View android:id="@+id/btnActionAttendance" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionWorkOrders" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionProvision" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionSwap" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionDismantle" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionCustomers" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionMap" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionInventory" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionPayroll" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionReports" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionSync" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <View android:id="@+id/btnActionNotifications" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
+                <!-- ==================================================== -->
+                <!-- SECTION: Aktivitas Terbaru (Timeline Cards)         -->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:layout_marginTop="28dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_pending_circle"
+                        app:tint="@color/isp_blue"
+                        android:contentDescription="Aktivitas" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="Aktivitas Terbaru"
+                        android:textColor="@color/genie_text_primary"
+                        android:textStyle="bold"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvBtnSeeAllActivities"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="6dp"
+                        android:text="Lihat Semua →"
+                        android:textColor="@color/isp_blue"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+
+                <!-- Unified Timeline Container Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginTop="12dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="@color/genie_card_bg"
+                    app:strokeColor="@color/genie_border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- Activity Item 1: Pelunasan Tagihan (cardActivity1) -->
+                        <LinearLayout
+                            android:id="@+id/cardActivity1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_stat_card_total"
+                                android:backgroundTint="@color/isp_emerald_light">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_check_circle"
+                                    app:tint="@color/status_online"
+                                    android:contentDescription="Check" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvActivity1Title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Belum Ada Aktivitas"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvActivity1Subtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Menunggu data aktivitas operasional terbaru..."
+                                    android:textColor="@color/genie_text_secondary"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvActivity1Badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="-"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/dividerActivity1"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/genie_divider"
+                            android:visibility="gone" />
+
+                        <!-- Activity Item 2: Pelanggan Baru (cardActivity2) -->
+                        <LinearLayout
+                            android:id="@+id/cardActivity2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:visibility="gone">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_stat_card_total"
+                                android:backgroundTint="@color/isp_blue_light">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_customers"
+                                    app:tint="@color/isp_blue"
+                                    android:contentDescription="Customer" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvActivity2Title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pelanggan Baru"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvActivity2Subtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Siti Nurhaliza - Paket 50 Mbps"
+                                    android:textColor="@color/genie_text_secondary"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvActivity2Badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="08:45 ›"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/dividerActivity2"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/genie_divider"
+                            android:visibility="gone" />
+
+                        <!-- Activity Item 3: Gangguan Jaringan (cardActivity3) -->
+                        <LinearLayout
+                            android:id="@+id/cardActivity3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:visibility="gone">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_stat_card_total"
+                                android:backgroundTint="@color/isp_purple_light">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_work_order"
+                                    app:tint="@color/brand_purple"
+                                    android:contentDescription="Repair" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvActivity3Title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Gangguan Jaringan"
+                                    android:textColor="@color/genie_text_primary"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvActivity3Subtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="OLT-01 - Perbaikan Selesai"
+                                    android:textColor="@color/genie_text_secondary"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvActivity3Badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="07:30 ›"
+                                android:textColor="@color/genie_text_secondary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ==================================================== -->
+                <!-- SECTION: Promotional CTA Banner                      -->
+                <!-- ==================================================== -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPromoBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginTop="20dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="0dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_promo_banner"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="60dp"
+                            android:layout_height="44dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_laptop_banner"
+                            android:contentDescription="Banner" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="6dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Kelola Bisnis ISP Anda\nlebih mudah &amp; efisien"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:lineSpacingExtra="2dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="dengan dsBilling"
+                                android:textColor="#BEE3F8"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_button_white_pill"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:text="Mulai Sekarang →"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- ======================================================== -->
+        <!-- 2. CUSTOMERS VIEW (Dedicated Full Screen: Tab Pelanggan) -->
+        <!-- ======================================================== -->
+        <LinearLayout
+            android:id="@+id/layoutCustomers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Search & Add Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_search"
+                        android:contentDescription="Cari" />
+
+                    <EditText
+                        android:id="@+id/etCustomerSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:background="@null"
+                        android:hint="Cari pelanggan (nama/kode)..."
+                        android:inputType="text"
+                        android:textColor="@color/genie_text_primary"
+                        android:textColorHint="@color/genie_text_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddNewCustomerTop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="8dp"
+                    android:text="+ Baru"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/isp_blue" />
+            </LinearLayout>
+
+            <!-- Customer List -->
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefreshCustomers"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvCustomersList"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:padding="12dp" />
+
+                    <!-- Empty State -->
+                    <LinearLayout
+                        android:id="@+id/layoutEmptyCustomers"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="32dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:src="@drawable/ic_nav_customers"
+                            android:alpha="0.4"
+                            app:tint="@color/isp_blue"
+                            android:contentDescription="Empty" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="Belum ada data pelanggan tercatat"
+                            android:textColor="@color/genie_text_secondary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </FrameLayout>
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </LinearLayout>
+
+        <!-- ======================================================== -->
+        <!-- 3. DEVICES & NETWORK MONITORING VIEW (Tab: nav_devices)  -->
+        <!-- ======================================================== -->
+        <LinearLayout
+            android:id="@+id/layoutDevices"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Source Tab Switcher: GenieACS (TR-069) vs ONU OLT (Data ONU) -->
+            <LinearLayout
+                android:id="@+id/layoutDeviceSourceTabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#09183E"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="10dp"
+                android:weightSum="2">
+
+                <TextView
+                    android:id="@+id/tabSourceGenieAcs"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_active_pill"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="GenieACS (0)"
+                    android:textColor="@color/white"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tabSourceOltOnu"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="ONU OLT (0)"
+                    android:textColor="#BFDBFE"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Stats Bar: Total Modem, Online, Offline, Redaman -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:background="@color/genie_bg"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:weightSum="4">
+
+                <LinearLayout
+                    android:id="@+id/cardTotal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_stat_badge_total"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvTotalCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="#1D4ED8"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Total Modem"
+                        android:textColor="#1E40AF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardOnline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_stat_badge_online"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvOnlineCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="#15803D"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Online"
+                        android:textColor="#166534"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardOffline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_stat_badge_offline"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvOfflineCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="@color/genie_text_secondary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Offline"
+                        android:textColor="#4B5563"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardBadRx"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:background="@drawable/bg_stat_badge_redaman"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvBadRxCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="#DC2626"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Redaman"
+                        android:textColor="@color/badge_danger_text"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ODP Mass Outage Alert Banner -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardOdpOutageAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"
+                app:cardBackgroundColor="@color/outage_alert_bg"
+                app:cardCornerRadius="8dp"
+                app:strokeColor="@color/outage_alert_border"
+                app:strokeWidth="1dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvOutageTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="🚨 Indikasi Kabel Putus / Gangguan ODP"
+                            android:textColor="@color/outage_alert_title"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btnFilterOutage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Lihat Modem ➔"
+                            android:textColor="@color/outage_alert_title"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvOutageDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="ODP-04: Semua modem (4/4) offline bersamaan."
+                        android:textColor="@color/outage_alert_desc"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Search Bar + Sort/Filter Button -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/genie_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_search"
+                        android:contentDescription="Search" />
+
+                    <EditText
+                        android:id="@+id/etSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:background="@null"
+                        android:hint="Cari tag (#), username, seri..."
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:textColor="@color/genie_text_primary"
+                        android:textColorHint="@color/genie_text_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnSortFilter"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_sort_button"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_sort_filter"
+                    android:contentDescription="Sort &amp; Filter" />
+            </LinearLayout>
+
+            <!-- Tag Filter Chips: Dynamically populated from GenieACS _tags -->
+            <HorizontalScrollView
+                android:id="@+id/scrollTagsFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/genie_bg"
+                android:scrollbars="none"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="6dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupTags"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+
+            <!-- Main Device List: SwipeRefresh + RecyclerView -->
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefresh"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvDevices"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:padding="12dp"
+                        tools:listitem="@layout/item_device" />
+
+                    <!-- Empty / Loading State -->
+                    <LinearLayout
+                        android:id="@+id/layoutEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:visibility="gone"
+                        android:orientation="vertical"
+                        android:padding="32dp">
+
+                        <ImageView
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:src="@drawable/ic_genieacs_logo"
+                            android:alpha="0.4"
+                            android:contentDescription="Empty" />
+
+                        <TextView
+                            android:id="@+id/tvEmptyMessage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/empty_desc"
+                            android:textAlignment="center"
+                            android:textColor="@color/genie_text_secondary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnConnectNow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/btn_connect_now"
+                            app:backgroundTint="@color/genie_blue" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressBar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Material 3 Bottom Navigation Bar -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:background="@color/genie_card_bg"
+        app:elevation="8dp"
+        app:labelVisibilityMode="labeled"
+        app:itemIconTint="@color/bottom_nav_colors"
+        app:itemTextColor="@color/bottom_nav_colors"
+        app:itemActiveIndicatorStyle="@style/CustomBottomNavActiveIndicator"
+        app:menu="@menu/bottom_nav_menu" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

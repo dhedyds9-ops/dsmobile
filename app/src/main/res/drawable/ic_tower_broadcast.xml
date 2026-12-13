@@ -1,0 +1,60 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Waves Left -->
+    <path
+        android:strokeColor="#6000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M38,20 C32,26 32,36 38,42" />
+    <path
+        android:strokeColor="#9000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,12 C20,22 20,40 30,50" />
+
+    <!-- Waves Right -->
+    <path
+        android:strokeColor="#6000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M58,20 C64,26 64,36 58,42" />
+    <path
+        android:strokeColor="#9000C8E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M66,12 C76,22 76,40 66,50" />
+
+    <!-- Tower Head Ball -->
+    <path
+        android:fillColor="#FF00C8E8"
+        android:pathData="M48,22m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+
+    <!-- Tower Structure Legs -->
+    <path
+        android:strokeColor="#E0FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M48,27 L32,88 M48,27 L64,88" />
+
+    <!-- Cross Struts -->
+    <path
+        android:strokeColor="#B0FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M43,44 L53,44 M40,58 L56,58 M36,72 L60,72 M33,86 L63,86" />
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M43,44 L56,58 M53,44 L40,58 M40,58 L60,72 M56,58 L36,72" />
+</vector>

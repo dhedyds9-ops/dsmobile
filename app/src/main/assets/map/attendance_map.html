@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Peta Absensi & Lokasi - dsBilling</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F1F5F9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #E2E8F0;
+    }
+
+    .map-tiles-dark {
+      filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(90%) !important;
+    }
+
+    /* Modern GPS Pulse Marker */
+    .gps-marker-container {
+      position: relative;
+      width: 28px;
+      height: 28px;
+    }
+
+    .gps-pulse {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(91, 77, 245, 0.28);
+      animation: pulseAnimation 2s infinite ease-out;
+    }
+
+    .gps-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #5B4DF5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    @keyframes pulseAnimation {
+      0% {
+        transform: scale(0.6);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    /* Branch Office Pin */
+    .office-pin {
+      background: #10B981;
+      border: 2px solid #FFFFFF;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    /* Hide Leaflet default attribution for clean UI */
+    .leaflet-control-attribution {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Initialize map with zoom control at top-left
+    var map = L.map('map', {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([-6.9175, 107.6191], 16);
+
+    // Zoom control at top-left (Parity with Web dsBilling)
+    L.control.zoom({ position: 'topleft' }).addTo(map);
+
+    // Base Layers (Parity with Web coordinate-picker and GIS components)
+    var googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      maxZoom: 20
+    });
+
+    var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19
+    });
+
+    var cartoDark = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      maxZoom: 22,
+      className: 'map-tiles-dark'
+    });
+
+    // Default to Google Hybrid Satellite (matching Web screenshot)
+    googleHybrid.addTo(map);
+
+    // Layer Switcher Control at top-right (Parity with Web)
+    var baseLayers = {
+      "Satelit (Google)": googleHybrid,
+      "Street (OSM)": osm,
+      "Mode Gelap": cartoDark
+    };
+
+    L.control.layers(baseLayers, null, {
+      position: 'topright',
+      collapsed: true
+    }).addTo(map);
+
+    var userMarker = null;
+    var accuracyCircle = null;
+    var branchMarker = null;
+
+    // Custom GPS pulse icon
+    var gpsPulseIcon = L.divIcon({
+      className: 'custom-gps-icon',
+      html: '<div class="gps-marker-container"><div class="gps-pulse"></div><div class="gps-dot"></div></div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    // Public API called from Android Kotlin
+    window.updateLocation = function(lat, lng, accuracy) {
+      if (!lat || !lng) return;
+
+      var latLng = [lat, lng];
+
+      // Update or create user marker
+      if (!userMarker) {
+        userMarker = L.marker(latLng, { icon: gpsPulseIcon, zIndexOffset: 1000 }).addTo(map);
+      } else {
+        userMarker.setLatLng(latLng);
+      }
+
+      // Update or create accuracy circle
+      if (accuracy && accuracy > 0) {
+        if (!accuracyCircle) {
+          accuracyCircle = L.circle(latLng, {
+            radius: accuracy,
+            color: '#5B4DF5',
+            fillColor: '#5B4DF5',
+            fillOpacity: 0.12,
+            weight: 1.5,
+            dashArray: '4, 4'
+          }).addTo(map);
+        } else {
+          accuracyCircle.setLatLng(latLng);
+          accuracyCircle.setRadius(accuracy);
+        }
+      }
+
+      // Smooth pan
+      map.flyTo(latLng, 17, {
+        animate: true,
+        duration: 0.8
+      });
+    };
+
+    window.setBranchLocation = function(lat, lng, name) {
+      if (!lat || !lng) return;
+      var latLng = [lat, lng];
+
+      var branchIcon = L.divIcon({
+        className: 'office-pin',
+        html: '🏢',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+
+      if (!branchMarker) {
+        branchMarker = L.marker(latLng, { icon: branchIcon }).addTo(map);
+      } else {
+        branchMarker.setLatLng(latLng);
+      }
+
+      if (name) {
+        branchMarker.bindPopup('<b>' + name + '</b><br>Kantor Cabang').openPopup();
+      }
+    };
+  </script>
+</body>
+</html>

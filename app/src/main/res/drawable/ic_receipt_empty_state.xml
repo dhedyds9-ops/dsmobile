@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Soft light blue background circle -->
+    <path
+        android:fillColor="#EFF6FF"
+        android:pathData="M60,10 A50,50 0 1,0 60,110 A50,50 0 1,0 60,10 Z" />
+
+    <!-- Receipt Paper -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#3B82F6"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M38,28 L78,28 C80.2,28 82,29.8 82,32 L82,88 C82,90.2 80.2,92 78,92 L38,92 C35.8,92 34,90.2 34,88 L34,32 C34,29.8 35.8,28 38,28 Z" />
+
+    <!-- Horizontal Lines on Receipt -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#93C5FD"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M44,42 L72,42 M44,52 L72,52 M44,62 L64,62 M44,72 L58,72" />
+
+    <!-- Circular Coin with Rp badge overlapping right side -->
+    <path
+        android:fillColor="#0866F5"
+        android:pathData="M78,64 A16,16 0 1,0 78,96 A16,16 0 1,0 78,64 Z" />
+
+    <!-- Rp Text represented via crisp white geometric strokes -->
+    <!-- Letter R -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72,74 L75.5,74 C77,74 78,74.7 78,76 C78,77.3 77,78 75.5,78 L73.5,78 L73.5,84 L72,84 Z M73.5,75.3 L73.5,76.8 L75.3,76.8 C76,76.8 76.5,76.5 76.5,76 C76.5,75.5 76,75.3 75.3,75.3 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75,77.5 L78,84 L76.3,84 L73.7,78 L75,77.5 Z" />
+
+    <!-- Letter p -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M79.5,76 L81,76 L81,78 L81.3,78 C81.8,76.8 83,76.3 84,76.8 C84.8,77.2 85.3,78.2 85.3,79.5 C85.3,81.5 84.2,82.5 82.5,82.5 C81.8,82.5 81.2,82.2 80.8,81.7 L80.8,86 L79.5,86 Z M81,79.5 C81,80.8 81.6,81.4 82.4,81.4 C83.4,81.4 84,80.7 84,79.5 C84,78.3 83.4,77.6 82.4,77.6 C81.6,77.6 81,78.2 81,79.5 Z" />
+
+    <!-- Sparkle rays on top right -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2563EB"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M88,26 L93,22 M92,34 L98,34 M86,40 L91,44" />
+</vector>

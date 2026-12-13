@@ -1,0 +1,164 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="400dp"
+    android:height="310dp"
+    android:viewportWidth="400"
+    android:viewportHeight="310">
+
+  <!-- Background Base Gradient (Dark Navy #031A3B to Navy #062B61) -->
+  <path
+      android:pathData="M0,0h400v310h-400z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="200"
+          android:startY="0"
+          android:endX="200"
+          android:endY="310"
+          android:type="linear">
+        <item android:offset="0.0" android:color="#031A3B"/>
+        <item android:offset="0.6" android:color="#062B61"/>
+        <item android:offset="1.0" android:color="#0A3E8A"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+
+  <!-- Left: Fiber Optic & Glowing Curved Network Light Beams -->
+  <path
+      android:pathData="M-50,60 C40,70 120,130 180,240"
+      android:strokeWidth="1.5"
+      android:strokeColor="#204090E0"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M-40,90 C50,110 130,170 190,270"
+      android:strokeWidth="2.0"
+      android:strokeColor="#401687FF"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M-60,130 C30,150 100,200 170,300"
+      android:strokeWidth="2.5"
+      android:strokeColor="#600868F5"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M-30,160 C50,180 110,230 180,310"
+      android:strokeWidth="3.0"
+      android:strokeColor="#9000C8E8"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M-20,180 C60,200 120,250 190,320"
+      android:strokeWidth="1.8"
+      android:strokeColor="#701687FF"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M-10,210 C70,230 130,270 200,330"
+      android:strokeWidth="1.2"
+      android:strokeColor="#504090E0"
+      android:fillColor="#00000000"/>
+
+  <!-- Right: Telecommunication Tower (BTS Tower & Waves) -->
+  <!-- Radio Waves -->
+  <path
+      android:pathData="M312,108 C318,102 328,102 334,108"
+      android:strokeWidth="2"
+      android:strokeColor="#401687FF"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M304,100 C316,90 336,90 348,100"
+      android:strokeWidth="2"
+      android:strokeColor="#501687FF"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M296,92 C314,78 344,78 362,92"
+      android:strokeWidth="2.5"
+      android:strokeColor="#701687FF"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M288,84 C312,66 350,66 374,84"
+      android:strokeWidth="3"
+      android:strokeColor="#9000C8E8"
+      android:fillColor="#00000000"/>
+
+  <!-- Tower Mast & Structure -->
+  <!-- Tower Tip / Lightning Rod -->
+  <path
+      android:pathData="M326,98 L326,112"
+      android:strokeWidth="2"
+      android:strokeColor="#B0D5FF"/>
+  <path
+      android:pathData="M326,96 A2,2 0 1,1 326.01,96"
+      android:strokeWidth="3"
+      android:strokeColor="#00E5FF"/>
+
+  <!-- Antenna Platform -->
+  <path
+      android:pathData="M320,112 L332,112"
+      android:strokeWidth="2"
+      android:strokeColor="#70A8FF"/>
+
+  <!-- Main Tower Legs -->
+  <path
+      android:pathData="M326,112 L300,260 L352,260 Z"
+      android:strokeWidth="1.8"
+      android:strokeColor="#4080D0"
+      android:fillColor="#151687FF"/>
+
+  <!-- Tower Cross Lattice Beams -->
+  <path
+      android:pathData="M318,135 L334,135"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M318,135 L330,165"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M334,135 L322,165"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+
+  <path
+      android:pathData="M314,165 L338,165"
+      android:strokeWidth="1.4"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M314,165 L334,205"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M338,165 L318,205"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+
+  <path
+      android:pathData="M308,205 L344,205"
+      android:strokeWidth="1.5"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M308,205 L340,255"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+  <path
+      android:pathData="M344,205 L312,255"
+      android:strokeWidth="1.2"
+      android:strokeColor="#5090E0"/>
+
+  <!-- City Skyline Silhouette Backdrop (Right bottom) -->
+  <path
+      android:pathData="M360,260 L360,210 L370,210 L370,260 L375,260 L375,190 L388,190 L388,260 L395,260 L395,225 L405,225 L405,260 Z"
+      android:fillColor="#182A52"/>
+
+  <!-- Soft Blue Glow Radial Overlay at Top Center -->
+  <path
+      android:pathData="M140,0 L260,0 L260,140 L140,140 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:centerX="200"
+          android:centerY="50"
+          android:gradientRadius="110"
+          android:type="radial">
+        <item android:offset="0.0" android:color="#401687FF"/>
+        <item android:offset="1.0" android:color="#00031A3B"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+
+</vector>

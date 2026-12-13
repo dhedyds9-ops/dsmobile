@@ -1,0 +1,41 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme styled after dsBilling Light Theme with DayNight support -->
+    <style name="Theme.GenieACSMobile" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/genie_primary</item>
+        <item name="colorPrimaryVariant">@color/genie_blue_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        
+        <!-- Secondary / Accent color -->
+        <item name="colorSecondary">@color/genie_cyan</item>
+        <item name="colorSecondaryVariant">@color/genie_blue</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Material 3 Surface and Backgrounds -->
+        <item name="android:colorBackground">@color/genie_bg</item>
+        <item name="colorSurface">@color/genie_card_bg</item>
+        <item name="colorOnSurface">@color/genie_text_primary</item>
+        <item name="colorOnBackground">@color/genie_text_primary</item>
+
+        <!-- Status bar color for Light Theme: Dark Navy to match Hero -->
+        <item name="android:statusBarColor">@color/navy_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Navigation bar color for Light Theme -->
+        <item name="android:navigationBarColor">@color/genie_card_bg</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        
+        <!-- Window Background -->
+        <item name="android:windowBackground">@color/genie_bg</item>
+    </style>
+
+    <style name="CustomBottomNavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/genie_blue_light</item>
+    </style>
+
+    <!-- Dialog Animation Style for Scale/Fade In and Out -->
+    <style name="DialogAnimationScaleFade">
+        <item name="android:windowEnterAnimation">@anim/dialog_scale_fade_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_scale_fade_out</item>
+    </style>
+</resources>

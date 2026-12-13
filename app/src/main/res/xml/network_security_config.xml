@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  dsBilling Staff — Network Security Configuration
+  Default produksi: hanya HTTPS (cleartext diblokir).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+      Opsional: bila deployment memakai server on-premise berbasis HTTP,
+      daftarkan host/IP LAN secara eksplisit di sini. Jangan mengaktifkan
+      cleartext secara global.
+
+      <domain-config cleartextTrafficPermitted="true">
+          <domain includeSubdomains="false">192.168.1.10</domain>
+          <domain includeSubdomains="false">10.0.2.2</domain>
+      </domain-config>
+    -->
+</network-security-config>

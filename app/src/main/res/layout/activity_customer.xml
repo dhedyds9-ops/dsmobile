@@ -1,0 +1,574 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/genie_bg"
+    android:orientation="vertical">
+
+    <!-- Top App Bar: Unified Clean Header #FFFFFF with Border -->
+    <LinearLayout
+        android:id="@+id/layoutCustomerTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/ds_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Kembali"
+            android:padding="8dp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/ds_header_icon" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Pelanggan"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Search Icon Toggle -->
+        <ImageButton
+            android:id="@+id/btnToggleSearch"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Cari"
+            android:padding="8dp"
+            android:src="@drawable/ic_search"
+            app:tint="@color/ds_header_icon" />
+
+        <!-- Filter / Sort Icon -->
+        <ImageButton
+            android:id="@+id/btnFilterSort"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Filter"
+            android:padding="8dp"
+            android:src="@drawable/ic_sort_filter"
+            app:tint="@color/ds_header_icon" />
+
+        <!-- Hidden legacy views for ViewBinding compatibility -->
+        <TextView android:id="@+id/tvCustomerSubtitle" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <TextView android:id="@+id/tvTotalBadge" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddCustomer" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ds_border" />
+
+    <!-- Unified Search Box Container (Surface #FFFFFF) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ds_surface"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
+
+        <!-- Modern Inset Search Input Card (48dp height, 12dp radius, #F1F5F9 background) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_search_input"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_search"
+                app:tint="@color/ds_text_secondary"
+                android:contentDescription="Search" />
+
+            <EditText
+                android:id="@+id/etCustomerSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Cari nama, ID, atau PPPoE..."
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:textColor="@color/ds_text_primary"
+                android:textColorHint="@color/ds_text_muted"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Clear"
+                android:padding="6dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/ds_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Service Category Segmented Tabs: Semua / PPPoE / Hotspot (Reseller Portal Parity) -->
+    <LinearLayout
+        android:id="@+id/layoutServiceTabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/genie_card_bg"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_badge_tag"
+            android:backgroundTint="@color/ds_surface_variant"
+            android:padding="3dp">
+
+            <TextView
+                android:id="@+id/tabAllCustomers"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_badge_tag"
+                android:backgroundTint="#0284C7"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="Semua"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tabPppoeCustomers"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_badge_tag"
+                android:backgroundTint="@color/ds_surface_variant"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="🌐 PPPoE"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tabHotspotCustomers"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_badge_tag"
+                android:backgroundTint="@color/ds_surface_variant"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="🔥 Hotspot"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/genie_divider" />
+
+    <!-- 4 Filter Status Pills (Semua, Aktif, Isolir, Nonaktif) -->
+    <LinearLayout
+        android:id="@+id/layoutFilterPills"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp"
+        android:weightSum="4">
+
+        <!-- 1. Semua Pill -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFilterAll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="3dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="1dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/isp_blue"
+            app:cardBackgroundColor="@color/isp_blue"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvPillLabelAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Semua"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCountTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="1.250"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 2. Aktif Pill -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFilterActive"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="3dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/badge_success_border"
+            app:cardBackgroundColor="@color/status_online_bg"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvPillLabelActive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Aktif"
+                    android:textColor="@color/badge_success_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCountActive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="1.180"
+                    android:textColor="@color/badge_success_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 3. Isolir Pill -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFilterIsolated"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="3dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/badge_warning_border"
+            app:cardBackgroundColor="@color/status_warning_bg"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvPillLabelIsolated"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Isolir"
+                    android:textColor="@color/badge_warning_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCountIsolated"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="45"
+                    android:textColor="@color/badge_warning_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 4. Nonaktif Pill -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFilterInactive"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="3dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/badge_danger_border"
+            app:cardBackgroundColor="@color/status_offline_bg"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvPillLabelInactive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nonaktif"
+                    android:textColor="@color/badge_danger_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCountNew"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="0"
+                    android:textColor="@color/badge_danger_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="0" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- Compatibility hidden chip group for existing references -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupStatus" android:layout_width="0dp" android:layout_height="0dp">
+            <com.google.android.material.chip.Chip android:id="@+id/chipAll" android:layout_width="0dp" android:layout_height="0dp" />
+            <com.google.android.material.chip.Chip android:id="@+id/chipPppoe" android:layout_width="0dp" android:layout_height="0dp" />
+            <com.google.android.material.chip.Chip android:id="@+id/chipHotspot" android:layout_width="0dp" android:layout_height="0dp" />
+            <com.google.android.material.chip.Chip android:id="@+id/chipOnline" android:layout_width="0dp" android:layout_height="0dp" />
+            <com.google.android.material.chip.Chip android:id="@+id/chipIsolated" android:layout_width="0dp" android:layout_height="0dp" />
+        </com.google.android.material.chip.ChipGroup>
+        <View android:id="@+id/cardStatTotal" android:layout_width="0dp" android:layout_height="0dp" />
+        <View android:id="@+id/cardStatActive" android:layout_width="0dp" android:layout_height="0dp" />
+        <View android:id="@+id/cardStatNew" android:layout_width="0dp" android:layout_height="0dp" />
+        <View android:id="@+id/layoutResellerKpiCards" android:layout_width="0dp" android:layout_height="0dp" />
+        <View android:id="@+id/layoutTableHeader" android:layout_width="0dp" android:layout_height="0dp" />
+    </LinearLayout>
+
+    <!-- Main Customer List & Swipe Refresh -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCustomers"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="4dp"
+                android:paddingBottom="12dp"
+                tools:listitem="@layout/item_customer_card" />
+
+            <!-- Empty State -->
+            <LinearLayout
+                android:id="@+id/layoutEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:src="@drawable/ic_nav_customers"
+                    app:tint="@color/genie_text_muted"
+                    android:contentDescription="Empty" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Tidak Ada Pelanggan Ditemukan"
+                    android:textColor="@color/genie_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvEmptySubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="Coba ubah kata kunci pencarian atau filter status pelanggan."
+                    android:textColor="@color/genie_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Footer: Pagination Bar ("Menampilkan 1 - 5 dari 1.250" & < 1 2 3 >) -->
+    <LinearLayout
+        android:id="@+id/layoutPaginationBar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:background="@color/genie_card_bg">
+
+        <TextView
+            android:id="@+id/tvPaginationInfo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Menampilkan 1 - 5 dari 1.250"
+            android:textColor="@color/genie_text_secondary"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnPagePrev"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_button_white_pill" />
+
+            <TextView
+                android:id="@+id/btnPage1"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_stat_card_total"
+                android:backgroundTint="@color/isp_blue" />
+
+            <TextView
+                android:id="@+id/btnPage2"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:text="2"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="12sp"
+                android:background="@drawable/bg_button_white_pill" />
+
+            <TextView
+                android:id="@+id/btnPage3"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:text="3"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="12sp"
+                android:background="@drawable/bg_button_white_pill" />
+
+            <TextView
+                android:id="@+id/btnPageNext"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:text="›"
+                android:textColor="@color/genie_text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_button_white_pill" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Pinned Action: + Tambah Pelanggan Button -->
+    <LinearLayout
+        android:id="@+id/layoutBottomAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/genie_card_bg"
+        android:elevation="4dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBottomAddCustomer"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="+ Tambah"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="16dp"
+            app:backgroundTint="@color/brand_primary"
+            app:icon="@drawable/ic_nav_customers"
+            app:iconGravity="textStart"
+            app:iconTint="@color/white" />
+    </LinearLayout>
+
+</LinearLayout>
