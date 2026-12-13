@@ -230,6 +230,7 @@ class DeviceActivity : AppCompatActivity() {
             onSwapClick = { dev ->
                 val intent = Intent(this, SwapOntActivity::class.java).apply {
                     putExtra(SwapOntActivity.EXTRA_OLD_SN, dev.serialNumber)
+                    dev.onuId?.let { putExtra(SwapOntActivity.EXTRA_OLD_ONU_ID, it) }
                 }
                 startActivity(intent)
             },

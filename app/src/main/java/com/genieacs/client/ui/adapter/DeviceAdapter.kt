@@ -190,15 +190,10 @@ class DeviceAdapter(
                 onEditNameClick?.invoke(item)
             }
 
-            // 10. Hapus Device Offline
-            val isOffline = !item.isOnline || st == "OFFLINE" || st == "LOS"
-            if (isOffline) {
-                binding.btnActionDelete.visibility = View.VISIBLE
-                binding.btnActionDelete.setOnClickListener {
-                    onDeleteClick?.invoke(item)
-                }
-            } else {
-                binding.btnActionDelete.visibility = View.GONE
+            // 10. Hapus Device (tersedia untuk semua status; backend memvalidasi eksistensi di GenieACS & dsBilling)
+            binding.btnActionDelete.visibility = View.VISIBLE
+            binding.btnActionDelete.setOnClickListener {
+                onDeleteClick?.invoke(item)
             }
 
             // Fallback root click

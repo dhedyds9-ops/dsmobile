@@ -26,6 +26,7 @@ class SwapOntActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OLD_SN = "extra_old_sn"
+        const val EXTRA_OLD_ONU_ID = "extra_old_onu_id"
     }
 
     private enum class ScanTarget {
@@ -35,6 +36,7 @@ class SwapOntActivity : AppCompatActivity() {
 
     private var currentScanTarget: ScanTarget? = null
     private var transactionId: String = "SWAP-" + java.util.UUID.randomUUID().toString()
+    private var prefilledOnuId: Long? = null
 
     private val barcodeLauncher = registerForActivityResult(ScanContract()) { result: ScanIntentResult ->
         val scanned = result.contents?.trim()
@@ -129,6 +131,10 @@ class SwapOntActivity : AppCompatActivity() {
         if (!prefilledSn.isNullOrBlank()) {
             binding.etOldSn.setText(prefilledSn)
         }
+
+        // ID ONU lama dari daftar perangkat (opsional) — mempercepat resolusi ONT lama di backend.
+        val onuIdExtra = intent.getLongExtra(EXTRA_OLD_ONU_ID, -1L)
+        prefilledOnuId = if (onuIdExtra > 0L) onuIdExtra else null
 
         binding.tilOldSn.setEndIconOnClickListener {
             launchScanner(ScanTarget.OLD_SN)
@@ -258,7 +264,8 @@ class SwapOntActivity : AppCompatActivity() {
                 oldSn = oldSn,
                 newSn = newSn,
                 notes = notes.ifBlank { null },
-                transactionId = transactionId
+                transactionId = transactionId,
+                oldOnuId = prefilledOnuId
             )
             binding.progressBar.visibility = View.GONE
             binding.btnSubmitSwap.isEnabled = true

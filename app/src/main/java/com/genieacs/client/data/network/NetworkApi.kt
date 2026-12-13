@@ -446,7 +446,8 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         workOrderId: Long? = null,
         ticketId: Long? = null,
         customerId: Long? = null,
-        transactionId: String? = null
+        transactionId: String? = null,
+        oldOnuId: Long? = null
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val json = JsonObject().apply {
@@ -460,6 +461,7 @@ internal class NetworkApi(private val api: DsBillingApiService) {
                 if (workOrderId != null) addProperty("work_order_id", workOrderId)
                 if (ticketId != null) addProperty("ticket_id", ticketId)
                 if (customerId != null) addProperty("customer_id", customerId)
+                if (oldOnuId != null) addProperty("old_onu_id", oldOnuId)
             }.toString().toRequestBody(api.jsonMediaType)
 
             val request = api.newRequestBuilder("/api/mobile/network/devices/swap-ont").post(json).build()

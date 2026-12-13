@@ -72,6 +72,7 @@ class GenieAcsActivity : AppCompatActivity() {
             onSwapClick = { dev ->
                 val intent = Intent(this, SwapOntActivity::class.java).apply {
                     putExtra(SwapOntActivity.EXTRA_OLD_SN, dev.serialNumber)
+                    dev.onuId?.let { putExtra(SwapOntActivity.EXTRA_OLD_ONU_ID, it) }
                 }
                 startActivity(intent)
             },
@@ -184,7 +185,6 @@ class GenieAcsActivity : AppCompatActivity() {
     }
 
     private fun confirmDeleteDevice(dev: DeviceItem) {
-        val targetIdentifier = dev.onuId?.toString() ?: dev.serialNumber.ifBlank { dev.id }
         val custInfo = dev.customerName?.takeIf { it != "Belum Terikat" } ?: "Tanpa Pelanggan"
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -193,7 +193,8 @@ class GenieAcsActivity : AppCompatActivity() {
             .setPositiveButton("Hapus") { _, _ ->
                 binding.swipeRefreshCpe.isRefreshing = true
                 lifecycleScope.launch {
-                    val targetAcsId = dev.id.ifBlank { dev.serialNumber }
+                    // Backend me-resolve identifier (serial / GenieACS _id) ke device TR-069 & baris ONU lokal.
+                    val targetAcsId = dev.serialNumber.ifBlank { dev.id }
                     val res = api.deleteAcsDevice(targetAcsId)
                     if (dev.onuId != null) {
                         try {

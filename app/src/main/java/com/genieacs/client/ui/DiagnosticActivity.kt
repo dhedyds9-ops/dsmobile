@@ -22,6 +22,7 @@ import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingDeviceDiagnostics
 import com.genieacs.client.data.model.DsBillingOlt
 import com.genieacs.client.data.model.DsBillingOnuDevice
+import com.genieacs.client.data.model.SecurityMode
 import com.genieacs.client.data.network.DsBillingApiService
 import com.genieacs.client.data.pref.AppPreferences
 import com.genieacs.client.databinding.ActivityDiagnosticBinding
@@ -630,13 +631,7 @@ class DiagnosticActivity : AppCompatActivity() {
                     if (targetWlan != null) {
                         if (targetWlan.ssid.isNotBlank()) sheetBinding.etWifiSsid.setText(targetWlan.ssid)
                         sheetBinding.etWifiPass.setText(targetWlan.password)
-                        val secPos = when {
-                            targetWlan.beaconType.contains("None", true) || targetWlan.beaconType.contains("Open", true) || targetWlan.beaconType.contains("Basic", true) -> 3
-                            targetWlan.beaconType.contains("WPA2", true) && targetWlan.beaconType.contains("WPA", true) -> 0
-                            targetWlan.beaconType.contains("WPA2", true) -> 1
-                            targetWlan.beaconType.contains("WPA", true) -> 2
-                            else -> if (targetWlan.password.isBlank()) 3 else 0
-                        }
+                        val secPos = securityPosition(targetWlan.beaconType, targetWlan.password)
                         sheetBinding.spinnerSecurityMode.setSelection(secPos)
                     }
                 }
@@ -717,6 +712,16 @@ class DiagnosticActivity : AppCompatActivity() {
         }
 
         bottomSheet.show()
+    }
+
+    /** Posisi spinner mode keamanan (0=WPA/WPA2, 1=WPA2, 2=WPA, 3=Open) dari token kanonik SSOT. */
+    private fun securityPosition(beaconType: String?, password: String): Int {
+        return when (SecurityMode.canonical(beaconType)) {
+            SecurityMode.OPEN -> 3
+            SecurityMode.WPA -> 2
+            SecurityMode.WPA2 -> 1
+            else -> if (password.isBlank()) 3 else 0
+        }
     }
 
     private fun executeWifiUpdate(sn: String, wlanIndex: Int, ssid: String, pass: String, securityMode: String) {

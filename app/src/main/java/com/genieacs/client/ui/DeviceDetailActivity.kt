@@ -34,6 +34,7 @@ import com.genieacs.client.R
 import com.genieacs.client.data.model.DeviceDetail
 import com.genieacs.client.data.model.DeviceTask
 import com.genieacs.client.data.model.DsBillingOdp
+import com.genieacs.client.data.model.SecurityMode
 import com.genieacs.client.data.model.WlanInstance
 import com.genieacs.client.data.model.WanItem
 import com.genieacs.client.data.network.GenieAcsNbiService
@@ -854,20 +855,8 @@ class DeviceDetailActivity : AppCompatActivity() {
         binding.etSsid.setText(actualSsid)
         binding.etPassword.setText(wlan.password)
 
-        val modePair = when {
-            wlan.beaconType.contains("None", true) || wlan.beaconType.contains("Basic", true) -> {
-                securityModeOptions.find { it.second == "OPEN" }
-            }
-            wlan.beaconType.equals("11i", true) || (wlan.beaconType.contains("WPA2", true) && !wlan.beaconType.contains("WPA/", true)) -> {
-                securityModeOptions.find { it.second == "WPA2" }
-            }
-            wlan.beaconType.equals("WPA", true) -> {
-                securityModeOptions.find { it.second == "WPA" }
-            }
-            else -> {
-                securityModeOptions.find { it.second == "WPA_WPA2" }
-            }
-        } ?: securityModeOptions[0]
+        val canonicalMode = SecurityMode.canonical(wlan.beaconType)
+        val modePair = securityModeOptions.find { it.second == canonicalMode } ?: securityModeOptions[0]
 
         binding.actvSecurityMode.setText(modePair.first, false)
         updateSecurityFormVisibility(modePair.second)
@@ -933,12 +922,7 @@ class DeviceDetailActivity : AppCompatActivity() {
                 currentDetail?.wlanList?.find { it.index == activeWlanIndex }?.let { w ->
                     w.password = if (selectedMode == "OPEN") "" else newPass
                     w.isHidden = isHidden
-                    w.beaconType = when (selectedMode) {
-                        "OPEN" -> "None"
-                        "WPA2" -> "11i"
-                        "WPA" -> "WPA"
-                        else -> "WPA/WPA2"
-                    }
+                    w.beaconType = selectedMode
                 }
                 loadDeviceTasks()
             }.onFailure { err ->
@@ -1115,7 +1099,18 @@ class DeviceDetailActivity : AppCompatActivity() {
         binding.progressBarDetail.visibility = View.VISIBLE
         lifecycleScope.launch {
             val tags = currentDetail?.tags ?: emptyList()
-            val res = nbiService.setCustomerName(deviceId, tags, newName)
+            // 1. Tulis tag GenieACS (visibilitas TR-069)
+            nbiService.setCustomerName(deviceId, tags, newName)
+
+            // 2. SSOT: simpan nama pada data dsBilling agar konsisten di daftar perangkat
+            val identifier = currentDetail?.serialNumber?.takeIf { it.isNotBlank() }
+                ?: initialSn.takeIf { it.isNotBlank() }
+            val apiService = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
+            val res = if (identifier != null) {
+                apiService.updateOnuName(identifier, newName)
+            } else {
+                Result.failure(Exception("Serial Number ONU tidak diketahui"))
+            }
             binding.progressBarDetail.visibility = View.GONE
             res.onSuccess {
                 showFeedbackSnackbar("Nama pelanggan berhasil diperbarui: $newName", R.color.status_online, Snackbar.LENGTH_SHORT)
