@@ -15,6 +15,14 @@ val localProps = Properties().apply {
     }
 }
 
+// SSOT versi rilis: dibaca dari version.properties di root project.
+val versionProps = Properties().apply {
+    val versionFile = rootProject.file("version.properties")
+    if (versionFile.exists()) {
+        versionFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "com.genieacs.client"
     compileSdk = 35
@@ -23,8 +31,8 @@ android {
         applicationId = "com.genieacs.client"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10143
-        versionName = "1.1.43"
+        versionCode = versionProps.getProperty("VERSION_CODE")?.trim()?.toIntOrNull() ?: 1
+        versionName = versionProps.getProperty("VERSION_NAME")?.trim() ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
