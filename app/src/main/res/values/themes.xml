@@ -24,7 +24,10 @@
         <!-- Navigation bar color for Light Theme -->
         <item name="android:navigationBarColor">@color/genie_card_bg</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
-        
+
+        <!-- Resize window when soft keyboard appears so focused input fields stay visible -->
+        <item name="android:windowSoftInputMode">adjustResize</item>
+
         <!-- Window Background -->
         <item name="android:windowBackground">@color/genie_bg</item>
     </style>

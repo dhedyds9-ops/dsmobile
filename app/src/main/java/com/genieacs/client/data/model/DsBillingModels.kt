@@ -767,8 +767,11 @@ data class DsBillingServiceProfileItem(
     val isPppoe: Boolean
         get() = !isHotspot && !isVoucher
 
+    // Trust the server-side `is_free` flag. The cached `price` only reflects base_price,
+    // so deriving "free" from price <= 0 wrongly hides paid packages (e.g. PPPoE/Hotspot)
+    // whose tariff is stored on another price field.
     val isFreePackage: Boolean
-        get() = is_free || price <= 0.0
+        get() = is_free
 }
 
 data class DsBillingCreateCustomerRequest(

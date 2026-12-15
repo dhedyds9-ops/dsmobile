@@ -47,7 +47,7 @@ class ServiceProfileAdapter(
             val speed = item.speed_limit ?: "Uncapped / Dynamic"
             binding.tvProfileSpeed.text = "Kecepatan: $speed"
 
-            val priceFormatted = if (item.isFreePackage || item.price <= 0) {
+            val priceFormatted = if (item.isFreePackage) {
                 "Paket Gratis (Rp 0)"
             } else {
                 val nf = NumberFormat.getCurrencyInstance(Locale("id", "ID"))

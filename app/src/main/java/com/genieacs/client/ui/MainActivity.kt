@@ -1734,7 +1734,10 @@ class MainActivity : AppCompatActivity() {
             val etUsername = android.widget.EditText(this@MainActivity).apply { hint = "Username PPPoE *" }
             val etPassword = android.widget.EditText(this@MainActivity).apply { hint = "Password PPPoE *" }
 
-            val profileNames = profiles.map { "${it.name} - Rp ${String.format("%,.0f", it.price)}" }.toTypedArray()
+            val profileNames = profiles.map {
+                val priceFormatted = if (it.isFreePackage) "Gratis" else "Rp ${String.format(java.util.Locale.US, "%,.0f", it.price)}"
+                "${it.name} - $priceFormatted"
+            }.toTypedArray()
             var selectedProfileIdx = 0
             val spProfile = android.widget.Spinner(this@MainActivity).apply {
                 adapter = android.widget.ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, profileNames)

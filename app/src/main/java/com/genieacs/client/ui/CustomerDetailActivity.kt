@@ -295,9 +295,9 @@ class CustomerDetailActivity : AppCompatActivity() {
                     return@onSuccess
                 }
                 val labels = profiles.map { p ->
-                    val priceFormatted = if (p.price > 0) {
-                        "Rp ${String.format(java.util.Locale.US, "%,.0f", p.price).replace(',', '.')}"
-                    } else "Gratis"
+                    val priceFormatted = if (p.isFreePackage) {
+                        "Gratis"
+                    } else "Rp ${String.format(java.util.Locale.US, "%,.0f", p.price).replace(',', '.')}"
                     "${p.name} - $priceFormatted"
                 }.toTypedArray()
 

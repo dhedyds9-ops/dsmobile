@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -55,6 +56,9 @@ class SelectCustomerDialog(
         dialog?.window?.let { window ->
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window.setWindowAnimations(R.style.DialogAnimationScaleFade)
+
+            // Keep the dialog visible (resized) when the soft keyboard opens for the search field
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
             val dm = resources.displayMetrics
             val maxTargetWidthPx = (480 * dm.density).toInt()

@@ -639,7 +639,7 @@ class CustomerActivity : AppCompatActivity() {
             profRes.onSuccess { profiles ->
                 if (profiles.isNotEmpty()) {
                     val packageLabels = profiles.map { p ->
-                        val priceFormatted = if (p.price > 0) "Rp ${String.format(Locale.US, "%,.0f", p.price).replace(',', '.')}" else "Gratis"
+                        val priceFormatted = if (p.isFreePackage) "Gratis" else "Rp ${String.format(Locale.US, "%,.0f", p.price).replace(',', '.')}"
                         val speedStr = p.speed_limit?.takeIf { it.isNotBlank() } ?: "Up to 50M"
                         "${p.name} ($speedStr) - $priceFormatted"
                     }
@@ -949,7 +949,7 @@ class CustomerActivity : AppCompatActivity() {
             profRes.onSuccess { profiles ->
                 if (profiles.isNotEmpty()) {
                     val packageLabels = profiles.map { p ->
-                        val priceFormatted = if (p.price > 0) "Rp ${String.format(Locale.US, "%,.0f", p.price).replace(',', '.')}" else "Gratis"
+                        val priceFormatted = if (p.isFreePackage) "Gratis" else "Rp ${String.format(Locale.US, "%,.0f", p.price).replace(',', '.')}"
                         val speedStr = p.speed_limit?.takeIf { it.isNotBlank() } ?: "Up to 50M"
                         "${p.name} ($speedStr) - $priceFormatted"
                     }

@@ -12,7 +12,6 @@ import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
@@ -763,26 +762,22 @@ class ProvisionOntActivity : AppCompatActivity() {
             val res = api.getServiceProfiles()
             binding.progressServiceProfiles.visibility = View.GONE
             res.onSuccess { list ->
-                val isAdmin = prefs.isAdministrator
-                // Strictly allow PPPoE, Hotspot, and Voucher packages.
-                // If package is marked as free (0 rupiah / is_free), ONLY Administrator can view and select it.
-                val filtered = list.filter { item ->
-                    val isAllowedType = item.isPppoe || item.isHotspot || item.isVoucher
-                    val isAllowedPrice = isAdmin || !item.isFreePackage
-                    isAllowedType && isAllowedPrice
-                }
-                serviceProfiles = filtered
-                profileAdapter.submitList(filtered)
-                if (filtered.isNotEmpty()) {
+                // The server (/api/mobile/customers/service-profiles) already applies the
+                // role-based policy (only PPPoE/Hotspot/Voucher, free packages limited to
+                // administrators). Trust it as-is so valid PPPoE/Hotspot packages are never
+                // hidden by a mismatched client-side price check.
+                serviceProfiles = list
+                profileAdapter.submitList(list)
+                if (list.isNotEmpty()) {
                     binding.layoutEmptyProfiles.visibility = View.GONE
-                    if (selectedServiceProfile == null || !filtered.any { it.id == selectedServiceProfile?.id }) {
-                        selectedServiceProfile = filtered.first()
-                        profileAdapter.setSelectedId(filtered.first().id)
+                    if (selectedServiceProfile == null || !list.any { it.id == selectedServiceProfile?.id }) {
+                        selectedServiceProfile = list.first()
+                        profileAdapter.setSelectedId(list.first().id)
                     }
                     applyPackageTypeSmartCredentials()
                 } else {
                     binding.layoutEmptyProfiles.visibility = View.VISIBLE
-                    binding.tvEmptyProfilesMessage.text = "Belum ada paket PPPoE, Hotspot, atau Voucher yang diizinkan."
+                    binding.tvEmptyProfilesMessage.text = "Belum ada paket PPPoE, Hotspot, atau Voucher yang tersedia."
                 }
             }.onFailure { err ->
                 binding.layoutEmptyProfiles.visibility = View.VISIBLE
@@ -810,6 +805,9 @@ class ProvisionOntActivity : AppCompatActivity() {
                     val firstAvailable = list.firstOrNull { it.available_ports > 0 } ?: list.first()
                     selectOdp(firstAvailable)
                 }
+            }.onFailure { err ->
+                availableOdps = emptyList()
+                Toast.makeText(this@ProvisionOntActivity, "Gagal memuat ODP: ${err.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -822,8 +820,21 @@ class ProvisionOntActivity : AppCompatActivity() {
 
     private fun showOdpSelectionDialog() {
         if (availableOdps.isEmpty()) {
+            // Retry loading and report the outcome instead of silently doing nothing.
             Toast.makeText(this, "Memuat daftar ODP...", Toast.LENGTH_SHORT).show()
-            loadAvailableOdps()
+            lifecycleScope.launch {
+                val res = api.getOdps()
+                res.onSuccess { list ->
+                    availableOdps = list
+                    if (list.isEmpty()) {
+                        showOdpEmptyDialog("Belum ada data ODP untuk wilayah kerja Anda. Pastikan ODP sudah didaftarkan pada web portal.")
+                    } else {
+                        showOdpSelectionDialog()
+                    }
+                }.onFailure { err ->
+                    showOdpEmptyDialog("Gagal memuat daftar ODP: ${err.message}")
+                }
+            }
             return
         }
 
@@ -832,12 +843,24 @@ class ProvisionOntActivity : AppCompatActivity() {
             "${odp.code} • ${odp.name} [Sisa ${odp.available_ports}/${odp.port_count} Port]$dist"
         }.toTypedArray()
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Pilih Titik Distribusi ODP")
             .setItems(items) { _, which ->
                 selectOdp(availableOdps[which])
             }
             .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showOdpEmptyDialog(message: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Data ODP Tidak Tersedia")
+            .setMessage(message)
+            .setPositiveButton("Muat Ulang") { _, _ ->
+                availableOdps = emptyList()
+                loadAvailableOdps()
+            }
+            .setNegativeButton("Tutup", null)
             .show()
     }
 

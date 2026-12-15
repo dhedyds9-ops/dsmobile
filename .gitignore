@@ -18,6 +18,9 @@ google-services.json
 .DS_Store
 Thumbs.db
 
+# ---- Nested/leftover repos (jangan pernah di-commit) ----
+dsmobile/
+
 # ---- Distribution artifacts (jangan pernah di-commit) ----
 *.apk
 *.aab
