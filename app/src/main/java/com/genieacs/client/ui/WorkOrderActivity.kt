@@ -34,6 +34,8 @@ class WorkOrderActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private var selectedTypeFilter: String = "ALL"
     private var selectedPriorityFilter: String = "ALL"
+    // onCreate sudah memuat daftar; lewati pemuatan ganda pada onResume pertama.
+    private var isFirstResume: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,8 +84,12 @@ class WorkOrderActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Auto refresh when returning from detail screen
-        loadWorkOrders()
+        // Auto refresh saat kembali dari layar detail, tapi hindari pemuatan ganda pada resume pertama.
+        if (isFirstResume) {
+            isFirstResume = false
+        } else {
+            loadWorkOrders()
+        }
     }
 
     private fun setupToolbar() {
@@ -164,6 +170,7 @@ class WorkOrderActivity : AppCompatActivity() {
         }
 
         binding.rvWorkOrders.layoutManager = LinearLayoutManager(this)
+        binding.rvWorkOrders.setHasFixedSize(true)
         binding.rvWorkOrders.adapter = adapter
 
         binding.swipeRefresh.setOnRefreshListener {

@@ -58,6 +58,7 @@ class UserOnlineActivity : AppCompatActivity() {
         }
 
         binding.rvSessions.layoutManager = LinearLayoutManager(this)
+        binding.rvSessions.setHasFixedSize(true)
         binding.rvSessions.adapter = adapter
 
         binding.swipeRefreshSessions.setOnRefreshListener {

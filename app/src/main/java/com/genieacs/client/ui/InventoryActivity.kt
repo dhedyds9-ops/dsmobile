@@ -110,6 +110,7 @@ class InventoryActivity : AppCompatActivity() {
         }
 
         binding.rvInventory.layoutManager = LinearLayoutManager(this)
+        binding.rvInventory.setHasFixedSize(true)
         binding.rvInventory.adapter = custodyAdapter
 
         binding.swipeRefresh.setOnRefreshListener {

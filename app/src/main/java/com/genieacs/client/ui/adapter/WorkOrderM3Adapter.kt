@@ -114,16 +114,12 @@ class WorkOrderM3Adapter(
         private fun formatSchedule(raw: String?): String {
             if (raw.isNullOrBlank()) return "Hari ini, 09:30"
             return try {
-                val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-                val date = inputFormat.parse(raw)
-                    ?: SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()).parse(raw)
-                val timeFormat = SimpleDateFormat("HH:mm", Locale("id", "ID"))
-                val dateFormat = SimpleDateFormat("dd MMM", Locale("id", "ID"))
-                val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+                val date = INPUT_FORMAT.parse(raw) ?: INPUT_FORMAT_T.parse(raw)
+                val todayStr = DAY_FORMAT.format(Date())
                 if (raw.startsWith(todayStr)) {
-                    "Hari ini, ${timeFormat.format(date!!)}"
+                    "Hari ini, ${TIME_FORMAT.format(date!!)}"
                 } else {
-                    "${dateFormat.format(date!!)}, ${timeFormat.format(date)}"
+                    "${DATE_FORMAT.format(date!!)}, ${TIME_FORMAT.format(date)}"
                 }
             } catch (e: Exception) {
                 if (raw.length >= 16) raw.substring(11, 16) else raw
@@ -132,6 +128,13 @@ class WorkOrderM3Adapter(
     }
 
     companion object DiffCallback : DiffUtil.ItemCallback<DsBillingWorkOrder>() {
+        // Formatter di-cache sebagai konstanta agar tidak dialokasikan ulang tiap baris (mengurangi jank saat scroll).
+        private val INPUT_FORMAT = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        private val INPUT_FORMAT_T = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+        private val TIME_FORMAT = SimpleDateFormat("HH:mm", Locale("id", "ID"))
+        private val DATE_FORMAT = SimpleDateFormat("dd MMM", Locale("id", "ID"))
+        private val DAY_FORMAT = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
         override fun areItemsTheSame(oldItem: DsBillingWorkOrder, newItem: DsBillingWorkOrder): Boolean {
             return oldItem.id == newItem.id
         }

@@ -53,21 +53,28 @@ class GenieAcsApp : Application() {
             }
         }
 
-        // 2. Safe theme & locale setup
+        // 2. Safe theme & locale setup (harus sinkron agar tema/locale siap sebelum Activity dibuat)
         try {
             val prefs = AppPreferences(this)
             applyTheme(prefs.themeMode)
             if (prefs.language != AppPreferences.LANG_SYSTEM) {
                 applyLanguage(prefs.language)
             }
-
-            // 3. Initialize notification channels & start background poller
-            com.genieacs.client.notification.NotificationHelper.createNotificationChannels(this)
-            if (prefs.isLoggedIn) {
-                com.genieacs.client.notification.NotificationPoller.start(this)
-            }
         } catch (t: Throwable) {
             Log.e("GenieAcsApp", "Error in theme/locale init: ${t.message}")
+        }
+
+        // 3. Inisialisasi channel notifikasi & poller latar SETELAH onCreate selesai, agar cold start
+        // tidak tertahan. Channel juga dibuat lazy oleh NotificationPoller/NotificationHelper.
+        Handler(Looper.getMainLooper()).post {
+            try {
+                com.genieacs.client.notification.NotificationHelper.createNotificationChannels(this)
+                if (AppPreferences(this).isLoggedIn) {
+                    com.genieacs.client.notification.NotificationPoller.start(this)
+                }
+            } catch (t: Throwable) {
+                Log.e("GenieAcsApp", "Error starting notification poller: ${t.message}")
+            }
         }
     }
 

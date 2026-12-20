@@ -65,6 +65,7 @@ class BulkAdminBottomSheet(
         adapter.submitList(allDevices)
 
         binding.rvBulkDevices.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvBulkDevices.setHasFixedSize(true)
         binding.rvBulkDevices.adapter = adapter
 
         // Toggle Select All

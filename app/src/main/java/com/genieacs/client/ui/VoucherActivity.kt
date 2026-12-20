@@ -76,6 +76,7 @@ class VoucherActivity : AppCompatActivity() {
             showVoucherDetailDialog(voucher)
         }
         binding.rvVouchers.layoutManager = LinearLayoutManager(this)
+        binding.rvVouchers.setHasFixedSize(true)
         binding.rvVouchers.adapter = adapter
 
         binding.swipeRefreshVouchers.setOnRefreshListener {

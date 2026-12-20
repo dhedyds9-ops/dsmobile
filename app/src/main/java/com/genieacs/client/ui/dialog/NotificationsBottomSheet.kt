@@ -51,6 +51,7 @@ class NotificationsBottomSheet(
         }
 
         binding.rvNotifications.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvNotifications.setHasFixedSize(true)
         binding.rvNotifications.adapter = adapter
 
         binding.swipeRefreshNotif.setOnRefreshListener {

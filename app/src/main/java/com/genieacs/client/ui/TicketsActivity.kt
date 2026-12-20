@@ -118,6 +118,7 @@ class TicketsActivity : AppCompatActivity() {
             showTicketDetailDialog(ticket)
         }
         binding.rvTickets.layoutManager = LinearLayoutManager(this)
+        binding.rvTickets.setHasFixedSize(true)
         binding.rvTickets.adapter = adapter
 
         binding.swipeRefreshTickets.setOnRefreshListener {

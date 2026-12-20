@@ -83,6 +83,7 @@ class GenieAcsActivity : AppCompatActivity() {
         )
 
         binding.rvCpeList.layoutManager = LinearLayoutManager(this)
+        binding.rvCpeList.setHasFixedSize(true)
         binding.rvCpeList.adapter = adapter
 
         binding.swipeRefreshCpe.setOnRefreshListener {

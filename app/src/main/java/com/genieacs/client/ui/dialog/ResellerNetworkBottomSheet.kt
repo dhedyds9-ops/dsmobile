@@ -58,6 +58,7 @@ class ResellerNetworkBottomSheet : BottomSheetDialogFragment() {
         api = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
 
         binding.rvNetworkItems.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvNetworkItems.setHasFixedSize(true)
         binding.btnCloseNetworkSheet.setOnClickListener { dismiss() }
 
         binding.tabNetworkMode.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {

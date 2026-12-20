@@ -57,6 +57,7 @@ class InventoryBottomSheet : BottomSheetDialogFragment() {
         )
 
         binding.rvInventory.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvInventory.setHasFixedSize(true)
         binding.rvInventory.adapter = adapter
 
         binding.swipeRefreshInventory.setOnRefreshListener {

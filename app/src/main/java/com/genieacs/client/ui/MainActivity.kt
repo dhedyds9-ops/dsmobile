@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -65,6 +66,10 @@ class MainActivity : AppCompatActivity() {
     private var remoteDeviceSearchJob: kotlinx.coroutines.Job? = null
     // Cooldown reload daftar perangkat saat onResume agar tidak fetch ulang setiap kembali ke dashboard.
     private var lastDeviceLoadAt: Long = 0L
+    // Guard agar dashboard tidak dimuat dua kali beruntun (onCreate lalu onResume pertama).
+    private var isFirstResume: Boolean = true
+    // Gson di-cache untuk serialisasi cache perangkat (hindari alokasi berulang).
+    private val gson = com.google.gson.Gson()
 
     private companion object {
         // Jeda minimum antar reload daftar perangkat pada onResume (ms).
@@ -255,6 +260,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupCustomersView() {
         binding.rvCustomersList.layoutManager = LinearLayoutManager(this)
+        binding.rvCustomersList.setHasFixedSize(true)
         customerAdapter = CustomerAdapter { customer ->
             showCustomerDetail(customer)
         }
@@ -1011,8 +1017,15 @@ class MainActivity : AppCompatActivity() {
         val role = prefs.userRole.uppercase()
 
         lifecycleScope.launch {
-            // Mulai request work order lebih awal agar berjalan PARALEL dengan pemuatan absensi.
+            // Jalankan semua request independen secara PARALEL agar total waktu = request terlama,
+            // bukan penjumlahan latensi tiap endpoint (dashboard terasa jauh lebih cepat).
             val woDeferred = async { api.getWorkOrders() }
+            val stockDeferred = async { api.getMyStock() }
+            val profileDeferred = async { api.getProfile() }
+            val customersDeferred = async { api.getCustomers() }
+            val logsDeferred = async { api.getActivityLogs(limit = 3) }
+            val revenueDeferred = if (role == "RESELLER") async { api.getRevenueSummary("this_month") } else null
+            val invoicesDeferred = if (role == "RESELLER") async { api.getInvoices() } else null
 
             if (role == "RESELLER") {
                 // Reseller: Kartu Shift Absensi DISEMBUNYIKAN
@@ -1175,7 +1188,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Custody items summary count
-            val custResult = api.getMyStock()
+            val custResult = stockDeferred.await()
             var stockCount = 0
             custResult.onSuccess { list ->
                 stockCount = list.size
@@ -1192,7 +1205,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Refresh User Wilayah, Branch, Profile & Web ISP Branding dynamically
-            val profileRes = api.getProfile()
+            val profileRes = profileDeferred.await()
             profileRes.onSuccess { u ->
                 if (!u.name.isNullOrBlank()) {
                     prefs.userName = u.name
@@ -1224,7 +1237,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Customers count
-            val custsResult = api.getCustomers()
+            val custsResult = customersDeferred.await()
             custsResult.onSuccess { list ->
                 allCustomers = list
                 val activeCustomers = list.count { it.status.equals("active", true) || it.status.equals("aktif", true) }
@@ -1250,7 +1263,7 @@ class MainActivity : AppCompatActivity() {
 
             // Reseller Revenue, KPI Cards & Live User Sessions (ZERO DUMMY)
             if (role == "RESELLER") {
-                val revResult = api.getRevenueSummary("this_month")
+                val revResult = revenueDeferred!!.await()
                 revResult.onSuccess { rev ->
                     val formatId = java.text.NumberFormat.getIntegerInstance(java.util.Locale("id", "ID"))
                     val todayFormatted = "Rp " + formatId.format(rev.today_income.toLong())
@@ -1301,22 +1314,20 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 // Sync Tagihan Belum Lunas KPI 4 with live non-guest invoices
-                lifecycleScope.launch {
-                    val invResult = api.getInvoices()
-                    invResult.onSuccess { invList ->
-                        val realUnpaidInvoices = invList.filter { !isGuestVoucherInvoice(it) && !it.isPaid }
-                        val unpaidCount = realUnpaidInvoices.size
-                        val unpaidTotal = realUnpaidInvoices.sumOf { it.amount }
+                val invResult = invoicesDeferred!!.await()
+                invResult.onSuccess { invList ->
+                    val realUnpaidInvoices = invList.filter { !isGuestVoucherInvoice(it) && !it.isPaid }
+                    val unpaidCount = realUnpaidInvoices.size
+                    val unpaidTotal = realUnpaidInvoices.sumOf { it.amount }
 
-                        binding.tvKpi4Label.text = "Tagihan Belum Lunas"
-                        binding.ivKpi4Icon.setImageResource(R.drawable.ic_billing)
-                        binding.tvKpi4Count.text = "$unpaidCount Belum Lunas"
-                        binding.tvKpi4Growth.visibility = View.GONE
-                        binding.tvKpi4Sub.text = if (unpaidTotal > 0) {
-                            "${formatCompactRupiah(unpaidTotal)} Tertunda"
-                        } else {
-                            "Semua Lunas"
-                        }
+                    binding.tvKpi4Label.text = "Tagihan Belum Lunas"
+                    binding.ivKpi4Icon.setImageResource(R.drawable.ic_billing)
+                    binding.tvKpi4Count.text = "$unpaidCount Belum Lunas"
+                    binding.tvKpi4Growth.visibility = View.GONE
+                    binding.tvKpi4Sub.text = if (unpaidTotal > 0) {
+                        "${formatCompactRupiah(unpaidTotal)} Tertunda"
+                    } else {
+                        "Semua Lunas"
                     }
                 }
             } else {
@@ -1328,7 +1339,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Activity Logs (Real from database, ZERO DUMMY)
-            val logsRes = api.getActivityLogs(limit = 3)
+            val logsRes = logsDeferred.await()
             logsRes.onSuccess { logs ->
                 if (logs.isNotEmpty()) {
                     val l1 = logs.getOrNull(0)
@@ -1956,6 +1967,7 @@ class MainActivity : AppCompatActivity() {
             }
         )
         binding.rvDevices.layoutManager = LinearLayoutManager(this)
+        binding.rvDevices.setHasFixedSize(true)
         binding.rvDevices.adapter = adapter
     }
 
@@ -2028,7 +2040,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         com.genieacs.client.utils.AppUpdateHelper.resumePendingInstallIfAllowed(this)
         if (prefs.isLoggedIn) {
-            refreshDashboardData()
+            // onCreate sudah memuat dashboard; lewati pemuatan ganda pada onResume pertama.
+            if (isFirstResume) {
+                isFirstResume = false
+            } else {
+                refreshDashboardData()
+            }
             updateNotificationBadge()
             com.genieacs.client.notification.NotificationPoller.triggerImmediateCheck(this)
             if (allDevices.isNotEmpty() &&
@@ -2184,7 +2201,8 @@ class MainActivity : AppCompatActivity() {
                 setupTagChips(allDevices)
                 applyFilterAndSearch()
                 try {
-                    prefs.cachedDevicesJson = com.google.gson.Gson().toJson(allDevices)
+                    val json = withContext(Dispatchers.IO) { gson.toJson(allDevices) }
+                    prefs.cachedDevicesJson = json
                 } catch (_: Exception) {}
             }
         }

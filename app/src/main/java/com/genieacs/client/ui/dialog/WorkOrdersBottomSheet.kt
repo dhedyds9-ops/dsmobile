@@ -70,6 +70,7 @@ class WorkOrdersBottomSheet(
         )
 
         binding.rvWorkOrders.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvWorkOrders.setHasFixedSize(true)
         binding.rvWorkOrders.adapter = adapter
 
         binding.swipeRefreshOrders.setOnRefreshListener {
