@@ -14,7 +14,9 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingCustomerItem
@@ -90,6 +92,7 @@ class SelectCustomerDialog(
         }
 
         adapter = CustomerAdapter()
+        adapter.submitList(filteredList.toList())
         binding.rvCustomerList.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCustomerList.adapter = adapter
 
@@ -117,7 +120,7 @@ class SelectCustomerDialog(
                 (c.address ?: "").lowercase().contains(q)
             })
         }
-        adapter.notifyDataSetChanged()
+        adapter.submitList(filteredList.toList())
         updateEmptyState()
     }
 
@@ -137,7 +140,8 @@ class SelectCustomerDialog(
         binding.btnConfirm.alpha = if (hasSelection) 1.0f else 0.5f
     }
 
-    inner class CustomerAdapter : RecyclerView.Adapter<CustomerAdapter.CustomerViewHolder>() {
+    inner class CustomerAdapter :
+        ListAdapter<DsBillingCustomerItem, CustomerAdapter.CustomerViewHolder>(DiffCallback) {
 
         inner class CustomerViewHolder(val itemBinding: ItemDialogSelectCustomerBinding) :
             RecyclerView.ViewHolder(itemBinding.root)
@@ -152,7 +156,7 @@ class SelectCustomerDialog(
         }
 
         override fun onBindViewHolder(holder: CustomerViewHolder, position: Int) {
-            val item = filteredList[position]
+            val item = getItem(position)
             val isSelected = selectedCustomer?.id == item.id
 
             holder.itemBinding.tvCustomerName.text = item.name ?: "Pelanggan #${item.id}"
@@ -174,12 +178,10 @@ class SelectCustomerDialog(
 
             holder.itemBinding.cardCustomerSelect.setOnClickListener {
                 selectedCustomer = item
-                notifyDataSetChanged()
+                notifyItemRangeChanged(0, itemCount)
                 updateConfirmButtonState()
             }
         }
-
-        override fun getItemCount(): Int = filteredList.size
     }
 
     override fun onDestroyView() {
@@ -188,6 +190,18 @@ class SelectCustomerDialog(
     }
 
     companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingCustomerItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingCustomerItem,
+                newItem: DsBillingCustomerItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingCustomerItem,
+                newItem: DsBillingCustomerItem
+            ): Boolean = oldItem == newItem
+        }
+
         fun sanitizeCustomers(list: List<DsBillingCustomerItem>): List<DsBillingCustomerItem> {
             return list.filter { cust ->
                 val name = cust.name?.trim()?.lowercase().orEmpty()

@@ -11,7 +11,9 @@ import android.view.ViewGroup
 import android.view.Window
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.UnregisteredOnuItem
@@ -73,10 +75,11 @@ class SelectUnregisteredOnuDialog(
         val portText = if (ponPort != null && ponPort > 0) "Port PON $ponPort" else "Semua Port PON"
         binding.tvOltPortInfo.text = "OLT: $oltName • $portText"
 
-        adapter = UnregisteredOnuAdapter(onusList) { chosen ->
+        adapter = UnregisteredOnuAdapter { chosen ->
             onSelected(chosen)
             dismiss()
         }
+        adapter.submitList(onusList)
 
         binding.rvUnregisteredOnus.layoutManager = LinearLayoutManager(requireContext())
         binding.rvUnregisteredOnus.adapter = adapter
@@ -96,7 +99,7 @@ class SelectUnregisteredOnuDialog(
         onusList = sanitizeOnus(newList)
         if (_binding != null) {
             binding.pbLoading.visibility = View.GONE
-            adapter.updateData(onusList)
+            adapter.submitList(onusList)
             updateEmptyState()
         }
     }
@@ -117,17 +120,11 @@ class SelectUnregisteredOnuDialog(
     }
 
     inner class UnregisteredOnuAdapter(
-        private var items: List<UnregisteredOnuItem>,
         private val onItemClick: (UnregisteredOnuItem) -> Unit
-    ) : RecyclerView.Adapter<UnregisteredOnuAdapter.ViewHolder>() {
+    ) : ListAdapter<UnregisteredOnuItem, UnregisteredOnuAdapter.ViewHolder>(DiffCallback) {
 
         inner class ViewHolder(val b: ItemDialogSelectUnregisteredOnuBinding) :
             RecyclerView.ViewHolder(b.root)
-
-        fun updateData(newItems: List<UnregisteredOnuItem>) {
-            items = newItems
-            notifyDataSetChanged()
-        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val b = ItemDialogSelectUnregisteredOnuBinding.inflate(
@@ -139,7 +136,7 @@ class SelectUnregisteredOnuDialog(
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val item = items[position]
+            val item = getItem(position)
             val b = holder.b
 
             b.tvSerialNumber.text = item.serialNumber
@@ -153,11 +150,21 @@ class SelectUnregisteredOnuDialog(
             b.btnSelectThisOnu.setOnClickListener { onItemClick(item) }
             b.cardOnuItem.setOnClickListener { onItemClick(item) }
         }
-
-        override fun getItemCount(): Int = items.size
     }
 
     companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<UnregisteredOnuItem>() {
+            override fun areItemsTheSame(
+                oldItem: UnregisteredOnuItem,
+                newItem: UnregisteredOnuItem
+            ): Boolean = oldItem.serialNumber == newItem.serialNumber
+
+            override fun areContentsTheSame(
+                oldItem: UnregisteredOnuItem,
+                newItem: UnregisteredOnuItem
+            ): Boolean = oldItem == newItem
+        }
+
         const val TAG = "SelectUnregisteredOnuDialog"
 
         fun sanitizeOnus(list: List<UnregisteredOnuItem>): List<UnregisteredOnuItem> {

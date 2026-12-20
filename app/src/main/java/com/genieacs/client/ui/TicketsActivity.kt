@@ -114,7 +114,7 @@ class TicketsActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        adapter = TicketAdapter(emptyList()) { ticket ->
+        adapter = TicketAdapter { ticket ->
             showTicketDetailDialog(ticket)
         }
         binding.rvTickets.layoutManager = LinearLayoutManager(this)

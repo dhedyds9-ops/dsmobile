@@ -3,18 +3,18 @@ package com.genieacs.client.ui.adapter
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.data.model.DsBillingOlt
 import com.genieacs.client.databinding.ItemOltCardBinding
 
 class OltAdapter(
-    private var items: List<DsBillingOlt>,
     private val onItemClick: (DsBillingOlt) -> Unit
-) : RecyclerView.Adapter<OltAdapter.ViewHolder>() {
+) : ListAdapter<DsBillingOlt, OltAdapter.ViewHolder>(DiffCallback) {
 
     fun updateData(newItems: List<DsBillingOlt>) {
-        items = newItems
-        notifyDataSetChanged()
+        submitList(newItems)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -27,10 +27,8 @@ class OltAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class ViewHolder(private val binding: ItemOltCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -70,6 +68,16 @@ class OltAdapter(
             binding.root.setOnClickListener {
                 onItemClick(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingOlt>() {
+            override fun areItemsTheSame(oldItem: DsBillingOlt, newItem: DsBillingOlt): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: DsBillingOlt, newItem: DsBillingOlt): Boolean =
+                oldItem == newItem
         }
     }
 }

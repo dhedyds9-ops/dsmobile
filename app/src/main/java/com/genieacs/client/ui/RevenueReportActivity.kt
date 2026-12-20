@@ -131,7 +131,6 @@ class RevenueReportActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         adapter = TransactionAdapter(
-            items = emptyList(),
             onItemClick = { item ->
                 showTransactionDetailDialog(item)
             }

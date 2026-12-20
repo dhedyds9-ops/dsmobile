@@ -3,21 +3,17 @@ package com.genieacs.client.ui.adapter
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingPayrollItem
 import com.genieacs.client.databinding.ItemPayrollCardBinding
 
 class PayrollAdapter(
-    private var items: List<DsBillingPayrollItem> = emptyList(),
     private val onItemClick: ((DsBillingPayrollItem) -> Unit)? = null,
     private val onPrintClick: ((DsBillingPayrollItem) -> Unit)? = null
-) : RecyclerView.Adapter<PayrollAdapter.ViewHolder>() {
-
-    fun submitList(newItems: List<DsBillingPayrollItem>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
+) : ListAdapter<DsBillingPayrollItem, PayrollAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemPayrollCardBinding.inflate(
@@ -29,10 +25,8 @@ class PayrollAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class ViewHolder(private val binding: ItemPayrollCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -81,6 +75,20 @@ class PayrollAdapter(
             binding.btnItemPrint.setOnClickListener {
                 onPrintClick?.invoke(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingPayrollItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingPayrollItem,
+                newItem: DsBillingPayrollItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingPayrollItem,
+                newItem: DsBillingPayrollItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

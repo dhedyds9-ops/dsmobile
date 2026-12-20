@@ -73,14 +73,27 @@ class DsBillingApiService(
          * TCP tetap hangat dan tidak dibuat ulang setiap Activity dibuka.
          */
         private val sharedClient: OkHttpClient by lazy {
-            OkHttpClient.Builder()
+            val builder = OkHttpClient.Builder()
                 .connectTimeout(12, TimeUnit.SECONDS)
                 .readTimeout(20, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
                 .callTimeout(90, TimeUnit.SECONDS)
                 .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
                 .retryOnConnectionFailure(true)
-                .build()
+
+            // Disk HTTP cache: respons GET yang cacheable (mis. daftar device/OLT/ODP) dapat
+            // disajikan dari cache tanpa memanggil server. Aman karena backend menyertakan
+            // Vary: Authorization sehingga cache tidak tertukar antar pengguna.
+            try {
+                val cacheDir = com.genieacs.client.GenieAcsApp.httpCacheDir()
+                if (cacheDir != null) {
+                    builder.cache(okhttp3.Cache(cacheDir, 20L * 1024 * 1024))
+                }
+            } catch (_: Throwable) {
+                // Abaikan: bila cache tidak dapat dibuat, lanjut tanpa disk cache.
+            }
+
+            builder.build()
         }
 
         fun createSessionExpiredInterceptor(authToken: String): okhttp3.Interceptor {

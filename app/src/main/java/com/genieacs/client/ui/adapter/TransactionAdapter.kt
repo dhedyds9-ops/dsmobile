@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingRevenuePayment
@@ -13,13 +15,11 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class TransactionAdapter(
-    private var items: List<DsBillingRevenuePayment>,
     private val onItemClick: ((DsBillingRevenuePayment) -> Unit)? = null
-) : RecyclerView.Adapter<TransactionAdapter.ViewHolder>() {
+) : ListAdapter<DsBillingRevenuePayment, TransactionAdapter.ViewHolder>(DiffCallback) {
 
     fun updateData(newItems: List<DsBillingRevenuePayment>) {
-        items = newItems
-        notifyDataSetChanged()
+        submitList(newItems)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -32,10 +32,8 @@ class TransactionAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class ViewHolder(private val binding: ItemTransactionCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -115,6 +113,20 @@ class TransactionAdapter(
             binding.root.setOnClickListener {
                 onItemClick?.invoke(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingRevenuePayment>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingRevenuePayment,
+                newItem: DsBillingRevenuePayment
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingRevenuePayment,
+                newItem: DsBillingRevenuePayment
+            ): Boolean = oldItem == newItem
         }
     }
 }

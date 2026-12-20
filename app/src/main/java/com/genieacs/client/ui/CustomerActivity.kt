@@ -113,7 +113,6 @@ class CustomerActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         customerAdapter = CustomerAdapter(
-            customers = emptyList(),
             onMoreClick = { customer ->
                 showCustomerDetail(customer)
             },

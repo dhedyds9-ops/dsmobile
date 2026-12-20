@@ -72,7 +72,7 @@ class VoucherActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        adapter = VoucherAdapter(emptyList()) { voucher ->
+        adapter = VoucherAdapter { voucher ->
             showVoucherDetailDialog(voucher)
         }
         binding.rvVouchers.layoutManager = LinearLayoutManager(this)

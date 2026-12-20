@@ -53,7 +53,7 @@ class UserOnlineActivity : AppCompatActivity() {
     private fun setupUI() {
         binding.btnBack.setOnClickListener { finish() }
 
-        adapter = SessionAdapter(emptyList()) { session ->
+        adapter = SessionAdapter { session ->
             confirmKickSession(session)
         }
 

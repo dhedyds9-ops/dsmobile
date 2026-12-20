@@ -3,6 +3,8 @@ package com.genieacs.client.ui.adapter
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingVoucherItem
@@ -11,16 +13,10 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class VoucherAdapter(
-    private var items: List<DsBillingVoucherItem> = emptyList(),
     private val onItemClick: (DsBillingVoucherItem) -> Unit = {}
-) : RecyclerView.Adapter<VoucherAdapter.VoucherViewHolder>() {
+) : ListAdapter<DsBillingVoucherItem, VoucherAdapter.VoucherViewHolder>(DiffCallback) {
 
     private val currencyFormat = NumberFormat.getIntegerInstance(Locale("id", "ID"))
-
-    fun submitList(newList: List<DsBillingVoucherItem>) {
-        items = newList
-        notifyDataSetChanged()
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VoucherViewHolder {
         val binding = ItemVoucherCardBinding.inflate(
@@ -30,10 +26,8 @@ class VoucherAdapter(
     }
 
     override fun onBindViewHolder(holder: VoucherViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class VoucherViewHolder(private val binding: ItemVoucherCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -80,6 +74,20 @@ class VoucherAdapter(
             binding.root.setOnClickListener {
                 onItemClick(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingVoucherItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingVoucherItem,
+                newItem: DsBillingVoucherItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingVoucherItem,
+                newItem: DsBillingVoucherItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

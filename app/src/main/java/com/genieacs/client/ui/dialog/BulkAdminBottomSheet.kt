@@ -59,9 +59,10 @@ class BulkAdminBottomSheet(
         }
 
         // Setup adapter & RecyclerView
-        adapter = BulkDeviceAdapter(allDevices) { count ->
+        adapter = BulkDeviceAdapter { count ->
             updateSelectionUi(count)
         }
+        adapter.submitList(allDevices)
 
         binding.rvBulkDevices.layoutManager = LinearLayoutManager(requireContext())
         binding.rvBulkDevices.adapter = adapter

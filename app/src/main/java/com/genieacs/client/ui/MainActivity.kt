@@ -252,9 +252,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupCustomersView() {
         binding.rvCustomersList.layoutManager = LinearLayoutManager(this)
-        customerAdapter = CustomerAdapter(allCustomers) { customer ->
+        customerAdapter = CustomerAdapter { customer ->
             showCustomerDetail(customer)
         }
+        customerAdapter?.submitList(allCustomers)
         binding.rvCustomersList.adapter = customerAdapter
 
         binding.swipeRefreshCustomers.setOnRefreshListener {

@@ -2,6 +2,8 @@ package com.genieacs.client.ui.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.databinding.ItemWifiScanBinding
 
@@ -13,15 +15,8 @@ data class WifiScanItem(
     val capabilities: String
 )
 
-class WifiScanAdapter : RecyclerView.Adapter<WifiScanAdapter.ViewHolder>() {
-
-    private val items = mutableListOf<WifiScanItem>()
-
-    fun submitList(newItems: List<WifiScanItem>) {
-        items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
-    }
+class WifiScanAdapter :
+    ListAdapter<WifiScanItem, WifiScanAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemWifiScanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -29,10 +24,8 @@ class WifiScanAdapter : RecyclerView.Adapter<WifiScanAdapter.ViewHolder>() {
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     class ViewHolder(private val binding: ItemWifiScanBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: WifiScanItem) {
@@ -49,6 +42,16 @@ class WifiScanAdapter : RecyclerView.Adapter<WifiScanAdapter.ViewHolder>() {
             binding.tvScanDetail.text = "$band • Ch $channel • $sec"
             binding.tvScanDbm.text = "${item.rssi} dBm"
             binding.tvScanBssid.text = item.bssid
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<WifiScanItem>() {
+            override fun areItemsTheSame(oldItem: WifiScanItem, newItem: WifiScanItem): Boolean =
+                oldItem.bssid == newItem.bssid
+
+            override fun areContentsTheSame(oldItem: WifiScanItem, newItem: WifiScanItem): Boolean =
+                oldItem == newItem
         }
     }
 }

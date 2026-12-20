@@ -3,20 +3,16 @@ package com.genieacs.client.ui.adapter
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingTicketItem
 import com.genieacs.client.databinding.ItemTicketCardBinding
 
 class TicketAdapter(
-    private var items: List<DsBillingTicketItem> = emptyList(),
     private val onItemClick: (DsBillingTicketItem) -> Unit = {}
-) : RecyclerView.Adapter<TicketAdapter.TicketViewHolder>() {
-
-    fun submitList(newList: List<DsBillingTicketItem>) {
-        items = newList
-        notifyDataSetChanged()
-    }
+) : ListAdapter<DsBillingTicketItem, TicketAdapter.TicketViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TicketViewHolder {
         val binding = ItemTicketCardBinding.inflate(
@@ -26,10 +22,8 @@ class TicketAdapter(
     }
 
     override fun onBindViewHolder(holder: TicketViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class TicketViewHolder(private val binding: ItemTicketCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -85,6 +79,20 @@ class TicketAdapter(
             binding.root.setOnClickListener {
                 onItemClick(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingTicketItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingTicketItem,
+                newItem: DsBillingTicketItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingTicketItem,
+                newItem: DsBillingTicketItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

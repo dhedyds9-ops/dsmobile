@@ -3,21 +3,33 @@ package com.genieacs.client.ui.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DeviceItem
 import com.genieacs.client.databinding.ItemBulkDeviceBinding
 
 class BulkDeviceAdapter(
-    private val allItems: List<DeviceItem>,
     private val onSelectionChanged: (selectedCount: Int) -> Unit
-) : RecyclerView.Adapter<BulkDeviceAdapter.ViewHolder>() {
+) : ListAdapter<DeviceItem, BulkDeviceAdapter.ViewHolder>(DiffCallback) {
 
-    private var displayList: List<DeviceItem> = allItems.toList()
-    val selectedIds: MutableSet<String> = allItems.map { it.id }.toMutableSet()
+    private var allItems: List<DeviceItem> = emptyList()
+    private var selectionSeeded = false
+    val selectedIds: MutableSet<String> = mutableSetOf()
 
     init {
         onSelectionChanged(selectedIds.size)
+    }
+
+    override fun submitList(list: List<DeviceItem>?) {
+        allItems = list ?: emptyList()
+        if (!selectionSeeded) {
+            selectedIds.addAll(allItems.map { it.id })
+            selectionSeeded = true
+            onSelectionChanged(selectedIds.size)
+        }
+        super.submitList(list)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -30,14 +42,12 @@ class BulkDeviceAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(displayList[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = displayList.size
 
     fun filter(query: String) {
         val q = query.trim().lowercase()
-        displayList = if (q.isBlank()) {
+        val filtered = if (q.isBlank()) {
             allItems
         } else {
             allItems.filter {
@@ -50,18 +60,18 @@ class BulkDeviceAdapter(
                 it.tags.any { tag -> tag.lowercase().contains(q) }
             }
         }
-        notifyDataSetChanged()
+        super.submitList(filtered)
     }
 
     fun selectAll() {
         selectedIds.addAll(allItems.map { it.id })
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
         onSelectionChanged(selectedIds.size)
     }
 
     fun deselectAll() {
         selectedIds.clear()
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
         onSelectionChanged(0)
     }
 
@@ -108,6 +118,16 @@ class BulkDeviceAdapter(
 
             binding.cbSelectDevice.setOnClickListener { toggle() }
             binding.root.setOnClickListener { toggle() }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DeviceItem>() {
+            override fun areItemsTheSame(oldItem: DeviceItem, newItem: DeviceItem): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: DeviceItem, newItem: DeviceItem): Boolean =
+                oldItem == newItem
         }
     }
 }

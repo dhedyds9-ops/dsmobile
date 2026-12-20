@@ -5,20 +5,20 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingInvoiceItem
 import com.genieacs.client.databinding.ItemInvoiceCardBinding
 
 class InvoiceAdapter(
-    private var items: List<DsBillingInvoiceItem>,
     private val onPayCashClick: (DsBillingInvoiceItem) -> Unit,
     private val onPrintReceiptClick: (DsBillingInvoiceItem) -> Unit
-) : RecyclerView.Adapter<InvoiceAdapter.ViewHolder>() {
+) : ListAdapter<DsBillingInvoiceItem, InvoiceAdapter.ViewHolder>(DiffCallback) {
 
     fun updateData(newItems: List<DsBillingInvoiceItem>) {
-        items = newItems
-        notifyDataSetChanged()
+        submitList(newItems)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -31,10 +31,8 @@ class InvoiceAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class ViewHolder(private val binding: ItemInvoiceCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -108,6 +106,20 @@ class InvoiceAdapter(
                     onPrintReceiptClick(item)
                 }
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingInvoiceItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingInvoiceItem,
+                newItem: DsBillingInvoiceItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingInvoiceItem,
+                newItem: DsBillingInvoiceItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

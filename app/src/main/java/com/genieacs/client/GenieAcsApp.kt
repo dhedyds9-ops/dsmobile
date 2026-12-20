@@ -76,6 +76,16 @@ class GenieAcsApp : Application() {
         private var appContext: Context? = null
         private val sessionExpiredHandled = AtomicBoolean(false)
 
+        /**
+         * Direktori cache HTTP OkHttp (disk cache) — dipakai OkHttpClient bersama agar
+         * respons GET yang cacheable (mis. daftar device/OLT/ODP) dapat dilayani dari disk
+         * tanpa membebani jaringan. Mengembalikan null bila Application belum siap.
+         */
+        fun httpCacheDir(): java.io.File? {
+            val ctx = appContext ?: return null
+            return java.io.File(ctx.cacheDir, "http_cache")
+        }
+
         fun resetSessionExpiredGuard() {
             sessionExpiredHandled.set(false)
         }

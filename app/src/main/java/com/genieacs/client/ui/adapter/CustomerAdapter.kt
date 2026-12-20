@@ -5,21 +5,17 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingCustomerItem
 import com.genieacs.client.databinding.ItemCustomerCardBinding
 
 class CustomerAdapter(
-    private var customers: List<DsBillingCustomerItem> = emptyList(),
     private val onMoreClick: ((DsBillingCustomerItem) -> Unit)? = null,
     private val onItemClick: ((DsBillingCustomerItem) -> Unit)? = null
-) : RecyclerView.Adapter<CustomerAdapter.CustomerViewHolder>() {
-
-    fun submitList(newList: List<DsBillingCustomerItem>) {
-        customers = newList
-        notifyDataSetChanged()
-    }
+) : ListAdapter<DsBillingCustomerItem, CustomerAdapter.CustomerViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CustomerViewHolder {
         val binding = ItemCustomerCardBinding.inflate(
@@ -31,10 +27,8 @@ class CustomerAdapter(
     }
 
     override fun onBindViewHolder(holder: CustomerViewHolder, position: Int) {
-        holder.bind(customers[position], position)
+        holder.bind(getItem(position), position)
     }
-
-    override fun getItemCount(): Int = customers.size
 
     inner class CustomerViewHolder(
         private val binding: ItemCustomerCardBinding
@@ -112,6 +106,20 @@ class CustomerAdapter(
             binding.root.setOnClickListener {
                 onItemClick?.invoke(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingCustomerItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingCustomerItem,
+                newItem: DsBillingCustomerItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingCustomerItem,
+                newItem: DsBillingCustomerItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

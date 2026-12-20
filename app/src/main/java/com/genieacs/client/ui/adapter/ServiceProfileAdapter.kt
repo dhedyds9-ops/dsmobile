@@ -19,9 +19,8 @@ class ServiceProfileAdapter(
     private var selectedId: Long? = null
 
     fun setSelectedId(id: Long?) {
-        val prev = selectedId
         selectedId = id
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
     }
 
     fun getSelectedId(): Long? = selectedId

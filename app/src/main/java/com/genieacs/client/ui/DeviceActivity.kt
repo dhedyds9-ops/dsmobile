@@ -141,7 +141,7 @@ class DeviceActivity : AppCompatActivity() {
 
     private fun setupRecyclerViews() {
         // 1. OLT Adapter: Klik OLT langsung pindah ke tab ONU OLT dan filter sesuai OLT
-        oltAdapter = OltAdapter(emptyList()) { olt ->
+        oltAdapter = OltAdapter { olt ->
             selectedOltFilter = olt
             switchTab("OLT_ONU")
             Toast.makeText(this, "Filter OLT: ${olt.name}", Toast.LENGTH_SHORT).show()

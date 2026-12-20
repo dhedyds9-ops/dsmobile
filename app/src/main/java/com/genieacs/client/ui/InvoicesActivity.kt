@@ -221,7 +221,6 @@ class InvoicesActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         adapter = InvoiceAdapter(
-            items = emptyList(),
             onPayCashClick = { invoice ->
                 showPayCashConfirmation(invoice)
             },

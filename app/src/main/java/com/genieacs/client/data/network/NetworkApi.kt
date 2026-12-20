@@ -3,11 +3,82 @@ package com.genieacs.client.data.network
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
 internal class NetworkApi(private val api: DsBillingApiService) {
+
+    /**
+     * Mengambil SELURUH daftar perangkat secara aman berhalaman.
+     *
+     * Backend kini membatasi maksimum 200 baris/permintaan (menggantikan tarik 5000 sekaligus).
+     * Agar daftar tidak terpotong, halaman pertama diambil dulu untuk membaca `meta.last_page`,
+     * lalu sisa halaman diambil PARALEL sehingga latensi mendekati satu round-trip.
+     */
+    private suspend fun fetchAllDevicePages(
+        params: Map<String, String>
+    ): Result<List<com.genieacs.client.data.model.DsBillingOnuDevice>> = withContext(Dispatchers.IO) {
+        try {
+            val first = fetchDevicePage(params, page = 1)
+            val all = ArrayList(first.items)
+            if (first.hasMore && first.lastPage in 2..MAX_DEVICE_PAGES) {
+                val rest = coroutineScope {
+                    (2..first.lastPage).map { p ->
+                        async(Dispatchers.IO) {
+                            try {
+                                fetchDevicePage(params, p).items
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
+                        }
+                    }.awaitAll()
+                }
+                rest.forEach { all.addAll(it) }
+            }
+            Result.success(all)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun fetchDevicePage(
+        params: Map<String, String>,
+        page: Int
+    ): DevicePage {
+        val sb = StringBuilder("/api/mobile/network/devices?")
+        for ((key, value) in params) {
+            sb.append(key).append('=').append(java.net.URLEncoder.encode(value, "UTF-8")).append('&')
+        }
+        sb.append("per_page=").append(DEVICES_PAGE_SIZE).append('&')
+        sb.append("page=").append(page)
+
+        val request = api.newRequestBuilder(sb.toString()).get().build()
+        api.client.newCall(request).execute().use { response ->
+            val bodyStr = response.body?.string() ?: ""
+            if (!response.isSuccessful) {
+                throw Exception(api.extractErrorMessage(bodyStr, response.code))
+            }
+            val root = JsonParser.parseString(bodyStr).asJsonObject
+            val dataArr = root.getAsJsonArray("data") ?: com.google.gson.JsonArray()
+            val list = dataArr.map { el ->
+                api.gson.fromJson(el, com.genieacs.client.data.model.DsBillingOnuDevice::class.java)
+            }
+            val meta = root.getAsJsonObject("meta")
+            val hasMore = meta?.get("has_more")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false
+            val lastPage = meta?.get("last_page")?.takeIf { it.isJsonPrimitive }?.asInt ?: 1
+            return DevicePage(list, hasMore, if (lastPage < 1) 1 else lastPage)
+        }
+    }
+
+    private data class DevicePage(
+        val items: List<com.genieacs.client.data.model.DsBillingOnuDevice>,
+        val hasMore: Boolean,
+        val lastPage: Int
+    )
 
     suspend fun searchDevices(
         query: String? = null,
@@ -16,36 +87,16 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         ponPortId: Long? = null,
         limit: Int = 5000,
         source: String? = null
-    ): Result<List<com.genieacs.client.data.model.DsBillingOnuDevice>> = withContext(Dispatchers.IO) {
-        try {
-            val path = StringBuilder("/api/mobile/network/devices?limit=").append(limit).append("&")
-            if (!query.isNullOrBlank()) path.append("q=").append(java.net.URLEncoder.encode(query, "UTF-8")).append("&")
-            if (!status.isNullOrBlank()) path.append("status=").append(status).append("&")
-            if (oltId != null) path.append("olt_id=").append(oltId).append("&")
-            if (ponPortId != null) path.append("pon_port_id=").append(ponPortId).append("&")
-            if (!source.isNullOrBlank()) path.append("source=").append(java.net.URLEncoder.encode(source, "UTF-8")).append("&")
-
-            val request = api.newRequestBuilder(path.toString().trimEnd('&', '?'))
-                .get()
-                .build()
-
-            api.client.newCall(request).execute().use { response ->
-                val bodyStr = response.body?.string() ?: ""
-                if (response.isSuccessful) {
-                    val root = JsonParser.parseString(bodyStr).asJsonObject
-                    val dataArr = root.getAsJsonArray("data") ?: com.google.gson.JsonArray()
-                    val list = mutableListOf<com.genieacs.client.data.model.DsBillingOnuDevice>()
-                    dataArr.forEach { el ->
-                        list.add(api.gson.fromJson(el, com.genieacs.client.data.model.DsBillingOnuDevice::class.java))
-                    }
-                    Result.success(list)
-                } else {
-                    Result.failure(Exception(api.extractErrorMessage(bodyStr, response.code)))
-                }
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Result<List<com.genieacs.client.data.model.DsBillingOnuDevice>> {
+        // `limit` dipertahankan demi kompatibilitas pemanggil; backend kini memakai paginasi
+        // (per_page maks 200) dan helper di bawah menarik seluruh halaman.
+        val params = LinkedHashMap<String, String>()
+        if (!query.isNullOrBlank()) params["q"] = query
+        if (!status.isNullOrBlank()) params["status"] = status
+        if (oltId != null) params["olt_id"] = oltId.toString()
+        if (ponPortId != null) params["pon_port_id"] = ponPortId.toString()
+        if (!source.isNullOrBlank()) params["source"] = source
+        return fetchAllDevicePages(params)
     }
 
     suspend fun getOlts(
@@ -103,28 +154,11 @@ internal class NetworkApi(private val api: DsBillingApiService) {
     suspend fun searchNetworkDevices(
         query: String,
         source: String? = null
-    ): Result<List<com.genieacs.client.data.model.DsBillingOnuDevice>> = withContext(Dispatchers.IO) {
-        try {
-            val enc = java.net.URLEncoder.encode(query, "UTF-8")
-            val srcParam = if (!source.isNullOrBlank()) "&source=${java.net.URLEncoder.encode(source, "UTF-8")}" else ""
-            val request = api.newRequestBuilder("/api/mobile/network/devices?limit=5000&q=$enc$srcParam").get().build()
-            api.client.newCall(request).execute().use { response ->
-                val bodyStr = response.body?.string() ?: ""
-                if (response.isSuccessful) {
-                    val root = JsonParser.parseString(bodyStr).asJsonObject
-                    val dataArr = root.getAsJsonArray("data") ?: com.google.gson.JsonArray()
-                    val list = mutableListOf<com.genieacs.client.data.model.DsBillingOnuDevice>()
-                    dataArr.forEach { el ->
-                        list.add(api.gson.fromJson(el, com.genieacs.client.data.model.DsBillingOnuDevice::class.java))
-                    }
-                    Result.success(list)
-                } else {
-                    Result.failure(Exception(api.extractErrorMessage(bodyStr, response.code)))
-                }
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Result<List<com.genieacs.client.data.model.DsBillingOnuDevice>> {
+        val params = LinkedHashMap<String, String>()
+        if (query.isNotBlank()) params["q"] = query
+        if (!source.isNullOrBlank()) params["source"] = source
+        return fetchAllDevicePages(params)
     }
 
     suspend fun getPonPorts(
@@ -641,5 +675,13 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    companion object {
+        /** Ukuran halaman yang diterima backend (maksimum yang diizinkan server). */
+        private const val DEVICES_PAGE_SIZE = 200
+
+        /** Batas aman jumlah halaman agar tidak menarik data tak terbatas (200 x 50 = 10.000 baris). */
+        private const val MAX_DEVICE_PAGES = 50
     }
 }

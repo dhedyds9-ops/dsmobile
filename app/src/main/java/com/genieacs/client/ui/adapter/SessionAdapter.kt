@@ -3,20 +3,16 @@ package com.genieacs.client.ui.adapter
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingSessionItem
 import com.genieacs.client.databinding.ItemSessionCardBinding
 
 class SessionAdapter(
-    private var sessions: List<DsBillingSessionItem> = emptyList(),
     private val onKickClick: (DsBillingSessionItem) -> Unit
-) : RecyclerView.Adapter<SessionAdapter.SessionViewHolder>() {
-
-    fun submitList(newList: List<DsBillingSessionItem>) {
-        sessions = newList
-        notifyDataSetChanged()
-    }
+) : ListAdapter<DsBillingSessionItem, SessionAdapter.SessionViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SessionViewHolder {
         val binding = ItemSessionCardBinding.inflate(
@@ -28,10 +24,8 @@ class SessionAdapter(
     }
 
     override fun onBindViewHolder(holder: SessionViewHolder, position: Int) {
-        holder.bind(sessions[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = sessions.size
 
     inner class SessionViewHolder(
         private val binding: ItemSessionCardBinding
@@ -80,6 +74,20 @@ class SessionAdapter(
             binding.btnKickSession.setOnClickListener {
                 onKickClick(item)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DsBillingSessionItem>() {
+            override fun areItemsTheSame(
+                oldItem: DsBillingSessionItem,
+                newItem: DsBillingSessionItem
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: DsBillingSessionItem,
+                newItem: DsBillingSessionItem
+            ): Boolean = oldItem == newItem
         }
     }
 }

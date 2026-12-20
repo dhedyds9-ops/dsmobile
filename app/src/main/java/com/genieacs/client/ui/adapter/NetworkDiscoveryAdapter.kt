@@ -2,6 +2,8 @@ package com.genieacs.client.ui.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.genieacs.client.R
 import com.genieacs.client.databinding.ItemNetworkDiscoveryBinding
@@ -13,15 +15,8 @@ data class DiscoveryDeviceItem(
     val isGateway: Boolean = false
 )
 
-class NetworkDiscoveryAdapter : RecyclerView.Adapter<NetworkDiscoveryAdapter.ViewHolder>() {
-
-    private val items = mutableListOf<DiscoveryDeviceItem>()
-
-    fun submitList(newItems: List<DiscoveryDeviceItem>) {
-        items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
-    }
+class NetworkDiscoveryAdapter :
+    ListAdapter<DiscoveryDeviceItem, NetworkDiscoveryAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemNetworkDiscoveryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -29,10 +24,8 @@ class NetworkDiscoveryAdapter : RecyclerView.Adapter<NetworkDiscoveryAdapter.Vie
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     class ViewHolder(private val binding: ItemNetworkDiscoveryBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DiscoveryDeviceItem) {
@@ -45,6 +38,16 @@ class NetworkDiscoveryAdapter : RecyclerView.Adapter<NetworkDiscoveryAdapter.Vie
             } else {
                 binding.ivDeviceTypeIcon.setImageResource(R.drawable.ic_phone_device)
             }
+        }
+    }
+
+    companion object {
+        private val DiffCallback = object : DiffUtil.ItemCallback<DiscoveryDeviceItem>() {
+            override fun areItemsTheSame(oldItem: DiscoveryDeviceItem, newItem: DiscoveryDeviceItem): Boolean =
+                oldItem.ip == newItem.ip
+
+            override fun areContentsTheSame(oldItem: DiscoveryDeviceItem, newItem: DiscoveryDeviceItem): Boolean =
+                oldItem == newItem
         }
     }
 }
