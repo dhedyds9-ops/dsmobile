@@ -134,7 +134,9 @@ internal class WorkOrderApi(private val api: DsBillingApiService) {
         latitude: Double? = null,
         longitude: Double? = null,
         accuracy: Float? = null,
-        force: Boolean = false
+        force: Boolean = false,
+        rootCause: String? = null,
+        resolutionCode: String? = null
     ): Result<DsBillingWorkOrder> = withContext(Dispatchers.IO) {
         try {
             val jsonBody = JsonObject().apply {
@@ -153,6 +155,12 @@ internal class WorkOrderApi(private val api: DsBillingApiService) {
                 }
                 if (force) {
                     addProperty("force", true)
+                }
+                if (!rootCause.isNullOrBlank()) {
+                    addProperty("root_cause", rootCause)
+                }
+                if (!resolutionCode.isNullOrBlank()) {
+                    addProperty("resolution_code", resolutionCode)
                 }
             }.toString().toRequestBody(api.jsonMediaType)
 

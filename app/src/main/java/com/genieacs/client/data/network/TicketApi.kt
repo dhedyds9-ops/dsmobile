@@ -96,8 +96,9 @@ internal class TicketApi(private val api: DsBillingApiService) {
         title: String,
         description: String,
         customerId: Long? = null,
-        priority: String = "medium"
-    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        priority: String = "medium",
+        category: String? = null
+    ): Result<Long?> = withContext(Dispatchers.IO) {
         try {
             val json = JsonObject().apply {
                 addProperty("title", title)
@@ -106,6 +107,9 @@ internal class TicketApi(private val api: DsBillingApiService) {
                     addProperty("customer_id", customerId)
                 }
                 addProperty("priority", priority)
+                if (!category.isNullOrBlank()) {
+                    addProperty("category", category)
+                }
             }
             val request = api.newRequestBuilder("/api/mobile/tickets")
                 .post(json.toString().toRequestBody(api.jsonMediaType))
@@ -113,7 +117,18 @@ internal class TicketApi(private val api: DsBillingApiService) {
             api.client.newCall(request).execute().use { response ->
                 val bodyStr = response.body?.string() ?: ""
                 if (response.isSuccessful) {
-                    Result.success(true)
+                    val createdId = try {
+                        val root = JsonParser.parseString(bodyStr).asJsonObject
+                        val dataObj = when {
+                            root.has("data") && root.get("data").isJsonObject -> root.getAsJsonObject("data")
+                            root.has("ticket") && root.get("ticket").isJsonObject -> root.getAsJsonObject("ticket")
+                            else -> root
+                        }
+                        if (dataObj.has("id") && !dataObj.get("id").isJsonNull) dataObj.get("id").asLong else null
+                    } catch (_: Exception) {
+                        null
+                    }
+                    Result.success(createdId)
                 } else {
                     Result.failure(Exception(api.extractErrorMessage(bodyStr, response.code)))
                 }

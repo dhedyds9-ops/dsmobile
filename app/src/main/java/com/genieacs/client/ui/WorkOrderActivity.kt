@@ -251,10 +251,10 @@ class WorkOrderActivity : AppCompatActivity() {
                 when (selectedTypeFilter.uppercase()) {
                     "PSB" -> order.isPsbJob
                     "GANGGUAN" -> order.isTicketOrGangguanJob
-                    "MAINTENANCE" -> order.type?.contains("maint", true) == true || order.type?.contains("pelihara", true) == true || order.type?.contains("rawat", true) == true
-                    "SWAP" -> order.type?.contains("swap", true) == true || order.type?.contains("ganti", true) == true
-                    "DISMANTLE" -> order.type?.contains("dismantle", true) == true || order.type?.contains("cabut", true) == true
-                    "SURVEY" -> order.type?.contains("survey", true) == true
+                    "MAINTENANCE" -> order.isMaintenanceJob
+                    "SWAP" -> order.isSwapJob
+                    "DISMANTLE" -> order.isDismantleJob
+                    "SURVEY" -> order.isSurveyJob
                     else -> order.type?.equals(selectedTypeFilter, ignoreCase = true) == true
                 }
             }

@@ -27,6 +27,9 @@ class SwapOntActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OLD_SN = "extra_old_sn"
         const val EXTRA_OLD_ONU_ID = "extra_old_onu_id"
+        const val EXTRA_WORK_ORDER_ID = "extra_work_order_id"
+        const val EXTRA_TICKET_ID = "extra_ticket_id"
+        const val EXTRA_CUSTOMER_ID = "extra_customer_id"
     }
 
     private enum class ScanTarget {
@@ -37,6 +40,9 @@ class SwapOntActivity : AppCompatActivity() {
     private var currentScanTarget: ScanTarget? = null
     private var transactionId: String = "SWAP-" + java.util.UUID.randomUUID().toString()
     private var prefilledOnuId: Long? = null
+    private var linkedWorkOrderId: Long? = null
+    private var linkedTicketId: Long? = null
+    private var linkedCustomerId: Long? = null
 
     private val barcodeLauncher = registerForActivityResult(ScanContract()) { result: ScanIntentResult ->
         val scanned = result.contents?.trim()
@@ -135,6 +141,9 @@ class SwapOntActivity : AppCompatActivity() {
         // ID ONU lama dari daftar perangkat (opsional) — mempercepat resolusi ONT lama di backend.
         val onuIdExtra = intent.getLongExtra(EXTRA_OLD_ONU_ID, -1L)
         prefilledOnuId = if (onuIdExtra > 0L) onuIdExtra else null
+        linkedWorkOrderId = intent.getLongExtra(EXTRA_WORK_ORDER_ID, -1L).takeIf { it > 0L }
+        linkedTicketId = intent.getLongExtra(EXTRA_TICKET_ID, -1L).takeIf { it > 0L }
+        linkedCustomerId = intent.getLongExtra(EXTRA_CUSTOMER_ID, -1L).takeIf { it > 0L }
 
         binding.tilOldSn.setEndIconOnClickListener {
             launchScanner(ScanTarget.OLD_SN)
@@ -228,10 +237,12 @@ class SwapOntActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             val result = api.recordCustomerMaterialUsage(
+                customerId = linkedCustomerId,
                 serialNumber = oldSn,
                 materialType = materialType,
                 quantity = qty,
-                notes = notes.ifBlank { null }
+                notes = notes.ifBlank { null },
+                ticketId = linkedTicketId
             )
             binding.progressBar.visibility = View.GONE
             binding.btnSubmitSwap.isEnabled = true
@@ -264,6 +275,9 @@ class SwapOntActivity : AppCompatActivity() {
                 oldSn = oldSn,
                 newSn = newSn,
                 notes = notes.ifBlank { null },
+                workOrderId = linkedWorkOrderId,
+                ticketId = linkedTicketId,
+                customerId = linkedCustomerId,
                 transactionId = transactionId,
                 oldOnuId = prefilledOnuId
             )

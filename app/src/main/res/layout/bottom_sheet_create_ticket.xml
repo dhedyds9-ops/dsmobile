@@ -82,6 +82,27 @@
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Kategori Gangguan -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTicketCategory"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="Kategori Kendala"
+        app:boxCornerRadiusBottomEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusTopStart="12dp">
+
+        <AutoCompleteTextView
+            android:id="@+id/spinnerTicketCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
     <!-- Pilihan Prioritas -->
     <TextView
         android:layout_width="wrap_content"
@@ -144,6 +165,49 @@
             android:textColor="@color/genie_text_primary"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Lampiran Foto Kendala (Opsional) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickTicketPhoto"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="📷 Lampirkan Foto Kendala"
+            android:textColor="@color/genie_blue"
+            android:textSize="12sp"
+            app:cornerRadius="10dp"
+            app:strokeColor="@color/genie_blue" />
+
+        <ImageView
+            android:id="@+id/ivTicketPhotoPreview"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_search"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btnClearTicketPhoto"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_badge_gray_pill"
+            android:contentDescription="Hapus Foto"
+            android:padding="6dp"
+            android:src="@drawable/ic_close"
+            android:visibility="gone"
+            app:tint="#6B7280" />
+    </LinearLayout>
 
     <!-- Tombol Submit -->
     <com.google.android.material.button.MaterialButton

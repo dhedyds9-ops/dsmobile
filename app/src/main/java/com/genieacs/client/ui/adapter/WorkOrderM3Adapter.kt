@@ -38,16 +38,7 @@ class WorkOrderM3Adapter(
         fun bind(item: DsBillingWorkOrder) {
             binding.tvWoNumber.text = "#WO-${item.id}"
 
-            // Type string
-            val typeStr = when (item.type?.lowercase()) {
-                "installation", "install", "pasang_baru" -> "Instalasi Baru"
-                "repair", "troubleshoot", "gangguan" -> "Gangguan"
-                "onu_replacement", "ganti_onu" -> "Ganti ONU"
-                "maintenance", "pemeliharaan", "perawatan" -> "Perawatan Rutin"
-                "upgrade" -> "Upgrade Paket"
-                else -> item.type?.replace("_", " ")?.replaceFirstChar { it.uppercase() } ?: "Instalasi Baru"
-            }
-            binding.tvWoType.text = typeStr
+            binding.tvWoType.text = item.typeDisplay
 
             // Priority badge
             val prio = item.priority?.lowercase() ?: "medium"

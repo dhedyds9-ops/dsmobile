@@ -199,13 +199,15 @@ class AttendanceBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun updateGpsDisplay(location: Location) {
+        val currentBinding = _binding ?: return
+        if (!isAdded) return
         currentLat = location.latitude
         currentLng = location.longitude
         isGpsAcquired = true
         val accuracy = location.accuracy.toInt()
 
-        binding.tvGpsStatus.text = "📍 Lokasi GPS Terkunci (Akurasi: ±${accuracy}m)"
-        binding.tvGpsCoordinates.text = String.format(Locale.US, "Lat: %.6f, Lng: %.6f", currentLat, currentLng)
+        currentBinding.tvGpsStatus.text = "📍 Lokasi GPS Terkunci (Akurasi: ±${accuracy}m)"
+        currentBinding.tvGpsCoordinates.text = String.format(Locale.US, "Lat: %.6f, Lng: %.6f", currentLat, currentLng)
     }
 
     private fun removeLocationUpdates() {

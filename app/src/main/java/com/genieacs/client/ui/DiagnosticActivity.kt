@@ -27,7 +27,6 @@ import com.genieacs.client.data.network.DsBillingApiService
 import com.genieacs.client.data.pref.AppPreferences
 import com.genieacs.client.databinding.ActivityDiagnosticBinding
 import com.genieacs.client.databinding.ItemConnectedDeviceBinding
-import com.genieacs.client.ui.dialog.SwapOntBottomSheet
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
@@ -196,15 +195,15 @@ class DiagnosticActivity : AppCompatActivity() {
             showWifiConfigDialog()
         }
 
-        // Swap ONT
+        // Swap ONT (Unified Activity Wizard)
         binding.btnActionSwapOnt.setOnClickListener {
             val sn = currentSelectedSn
-            val bottomSheet = SwapOntBottomSheet(prefilledOldSn = sn) {
+            val intent = Intent(this, SwapOntActivity::class.java).apply {
                 if (!sn.isNullOrBlank()) {
-                    loadDeviceDiagnostics(sn)
+                    putExtra(SwapOntActivity.EXTRA_OLD_SN, sn)
                 }
             }
-            bottomSheet.show(supportFragmentManager, "SwapOntBottomSheet")
+            startActivity(intent)
         }
 
         // Speedtest & Ping Latency

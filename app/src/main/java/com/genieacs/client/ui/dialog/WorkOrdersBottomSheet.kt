@@ -503,10 +503,19 @@ class WorkOrdersBottomSheet(
                         diagSheet.show(parentFragmentManager, DeviceDiagnosticsBottomSheet.TAG)
                     }
                     choice.startsWith("📷") -> {
-                        val provSheet = OntProvisioningBottomSheet(order) {
-                            loadWorkOrders()
+                        val sanitized = com.genieacs.client.utils.CustomerFieldSanitizer.sanitize(order)
+                        val intent = Intent(requireContext(), com.genieacs.client.ui.ProvisionOntActivity::class.java).apply {
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_WORK_ORDER_ID, order.id)
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_ID, order.customer_id ?: order.customer?.id ?: -1L)
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_WO_TITLE, order.title)
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_NAME, sanitized.name)
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_PHONE, sanitized.phone ?: "")
+                            putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_ADDRESS, sanitized.address ?: "")
+                            sanitized.latitude?.let { putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_LATITUDE, it) }
+                            sanitized.longitude?.let { putExtra(com.genieacs.client.ui.ProvisionOntActivity.EXTRA_CUSTOMER_LONGITUDE, it) }
                         }
-                        provSheet.show(parentFragmentManager, OntProvisioningBottomSheet.TAG)
+                        dismissAllowingStateLoss()
+                        startActivity(intent)
                     }
                     choice.startsWith("🔍") -> {
                         dismissAllowingStateLoss()

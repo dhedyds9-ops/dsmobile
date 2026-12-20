@@ -68,6 +68,8 @@ class DeviceDetailActivity : AppCompatActivity() {
     private var currentTasks: List<DeviceTask> = emptyList()
 
     private var currentLat: Double? = null
+    private var gpsLocationManager: LocationManager? = null
+    private var gpsLocationListener: LocationListener? = null
     private var currentLng: Double? = null
     private var selectedOdpId: Long? = null
     private var selectedOdpName: String? = null
@@ -1627,6 +1629,7 @@ class DeviceDetailActivity : AppCompatActivity() {
     private fun acquireCurrentGps() {
         try {
             val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            gpsLocationManager = locationManager
             val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
             val isNetworkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
@@ -1654,19 +1657,30 @@ class DeviceDetailActivity : AppCompatActivity() {
                 Toast.makeText(this, "✓ Koordinat GPS berhasil diperoleh: ${String.format(Locale.US, "%.6f, %.6f", bestLocation.latitude, bestLocation.longitude)}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Mengunci sinyal GPS aktif...", Toast.LENGTH_SHORT).show()
+                gpsLocationListener?.let {
+                    try { locationManager.removeUpdates(it) } catch (_: Throwable) {}
+                }
                 val listener = object : LocationListener {
                     override fun onLocationChanged(loc: Location) {
+                        if (isFinishing || isDestroyed) {
+                            try { locationManager.removeUpdates(this) } catch (_: Throwable) {}
+                            return
+                        }
                         applyGpsCoordinates(loc.latitude, loc.longitude)
                         Toast.makeText(this@DeviceDetailActivity, "✓ Koordinat GPS terkunci: ${String.format(Locale.US, "%.6f, %.6f", loc.latitude, loc.longitude)}", Toast.LENGTH_SHORT).show()
                         try {
                             locationManager.removeUpdates(this)
                         } catch (_: SecurityException) {}
+                        if (gpsLocationListener === this) {
+                            gpsLocationListener = null
+                        }
                     }
                     @Deprecated("Deprecated in Java")
                     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
                     override fun onProviderEnabled(provider: String) {}
                     override fun onProviderDisabled(provider: String) {}
                 }
+                gpsLocationListener = listener
 
                 try {
                     val mainLooper = android.os.Looper.getMainLooper()
@@ -1823,6 +1837,15 @@ class DeviceDetailActivity : AppCompatActivity() {
         val textView = snackbar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
         textView?.maxLines = 4
         snackbar.show()
+    }
+
+    override fun onDestroy() {
+        gpsLocationListener?.let {
+            try { gpsLocationManager?.removeUpdates(it) } catch (_: Throwable) {}
+        }
+        gpsLocationListener = null
+        gpsLocationManager = null
+        super.onDestroy()
     }
 
     companion object {

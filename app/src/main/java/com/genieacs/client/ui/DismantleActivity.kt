@@ -26,9 +26,13 @@ class DismantleActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SN = "extra_sn"
+        const val EXTRA_WORK_ORDER_ID = "extra_work_order_id"
+        const val EXTRA_TICKET_ID = "extra_ticket_id"
     }
 
     private var transactionId: String = "DISM-" + java.util.UUID.randomUUID().toString()
+    private var linkedWorkOrderId: Long? = null
+    private var linkedTicketId: Long? = null
 
     private val barcodeLauncher = registerForActivityResult(ScanContract()) { result: ScanIntentResult ->
         val scanned = result.contents?.trim()
@@ -119,6 +123,8 @@ class DismantleActivity : AppCompatActivity() {
             binding.etSn.setText(prefilledSn)
             lookupOnu(prefilledSn)
         }
+        linkedWorkOrderId = intent.getLongExtra(EXTRA_WORK_ORDER_ID, -1L).takeIf { it > 0L }
+        linkedTicketId = intent.getLongExtra(EXTRA_TICKET_ID, -1L).takeIf { it > 0L }
 
         binding.tilSn.setEndIconOnClickListener {
             launchScanner()
@@ -161,6 +167,8 @@ class DismantleActivity : AppCompatActivity() {
                 sn = sn,
                 reason = reason.ifBlank { null },
                 condition = condition,
+                workOrderId = linkedWorkOrderId,
+                ticketId = linkedTicketId,
                 transactionId = transactionId
             )
             binding.progressBar.visibility = View.GONE

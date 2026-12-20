@@ -55,49 +55,86 @@ object LocationHelper {
         return bestLocation
     }
 
+    class LocationRequestHandle internal constructor(
+        private val onCancel: () -> Unit
+    ) {
+        @Volatile
+        private var cancelled = false
+
+        fun cancel() {
+            if (!cancelled) {
+                cancelled = true
+                onCancel()
+            }
+        }
+
+        val isCancelled: Boolean get() = cancelled
+    }
+
     @SuppressLint("MissingPermission")
     fun requestFreshLocation(
         context: Context,
         timeoutMs: Long = 8000L,
         onLocationReceived: (Location?) -> Unit
-    ) {
-        if (!hasLocationPermission(context)) {
+    ): LocationRequestHandle {
+        val appContext = context.applicationContext ?: context
+        if (!hasLocationPermission(appContext)) {
             onLocationReceived(null)
-            return
+            return LocationRequestHandle {}
         }
 
-        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        val lm = appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (lm == null) {
-            onLocationReceived(getLastKnownLocation(context))
-            return
+            onLocationReceived(getLastKnownLocation(appContext))
+            return LocationRequestHandle {}
         }
 
-        val fine = hasFineLocationPermission(context)
+        val fine = hasFineLocationPermission(appContext)
         val handler = Handler(Looper.getMainLooper())
-        var isDelivered = false
+        val isDelivered = java.util.concurrent.atomic.AtomicBoolean(false)
+        var listenerRef: LocationListener? = null
+        var timeoutRunnableRef: Runnable? = null
+
+        fun cleanup() {
+            timeoutRunnableRef?.let { handler.removeCallbacks(it) }
+            timeoutRunnableRef = null
+            listenerRef?.let {
+                try {
+                    lm.removeUpdates(it)
+                } catch (_: Throwable) {}
+            }
+            listenerRef = null
+        }
+
+        val handle = LocationRequestHandle {
+            isDelivered.set(true)
+            cleanup()
+        }
+
+        fun deliver(location: Location?) {
+            if (handle.isCancelled || !isDelivered.compareAndSet(false, true)) return
+            cleanup()
+            try {
+                onLocationReceived(location)
+            } catch (_: Throwable) {}
+        }
 
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                if (!isDelivered) {
-                    isDelivered = true
-                    try { lm.removeUpdates(this) } catch (_: Exception) {}
-                    onLocationReceived(location)
-                }
+                deliver(location)
             }
             @Deprecated("Deprecated in Java")
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
             override fun onProviderEnabled(provider: String) {}
             override fun onProviderDisabled(provider: String) {}
         }
+        listenerRef = listener
 
         // Timeout fallback: if no fresh fix after timeoutMs, return last known or best
         val timeoutRunnable = Runnable {
-            if (!isDelivered) {
-                isDelivered = true
-                try { lm.removeUpdates(listener) } catch (_: Exception) {}
-                onLocationReceived(getLastKnownLocation(context))
-            }
+            deliver(getLastKnownLocation(appContext))
         }
+        timeoutRunnableRef = timeoutRunnable
         handler.postDelayed(timeoutRunnable, timeoutMs)
 
         try {
@@ -106,16 +143,15 @@ object LocationHelper {
             } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                 lm.requestSingleUpdate(LocationManager.NETWORK_PROVIDER, listener, Looper.getMainLooper())
             } else {
-                handler.removeCallbacks(timeoutRunnable)
-                onLocationReceived(getLastKnownLocation(context))
+                deliver(getLastKnownLocation(appContext))
             }
         } catch (_: SecurityException) {
-            handler.removeCallbacks(timeoutRunnable)
-            onLocationReceived(getLastKnownLocation(context))
-        } catch (_: Exception) {
-            handler.removeCallbacks(timeoutRunnable)
-            onLocationReceived(getLastKnownLocation(context))
+            deliver(getLastKnownLocation(appContext))
+        } catch (_: Throwable) {
+            deliver(getLastKnownLocation(appContext))
         }
+
+        return handle
     }
 
     /**

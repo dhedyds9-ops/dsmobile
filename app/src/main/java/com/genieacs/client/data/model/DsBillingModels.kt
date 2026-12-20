@@ -108,17 +108,37 @@ data class DsBillingWorkOrder(
         get() = source_type.equals("installation", true)
             || type?.contains("install", true) == true
             || type?.contains("psb", true) == true
+            || type?.contains("pasang_baru", true) == true
             || title?.contains("psb", true) == true
             || title?.contains("instal", true) == true
+            || title?.contains("pasang baru", true) == true
+
+    val isMaintenanceJob: Boolean
+        get() = source_type.equals("maintenance", true)
+            || type?.contains("maint", true) == true
+            || type?.contains("pelihara", true) == true
+            || type?.contains("rawat", true) == true
+
+    val isSurveyJob: Boolean
+        get() = source_type.equals("survey", true)
+            || type?.contains("survey", true) == true
+
+    val isSwapJob: Boolean
+        get() = type?.contains("swap", true) == true
+            || type?.contains("ganti", true) == true
+            || type?.equals("onu_replacement", true) == true
+
+    val isDismantleJob: Boolean
+        get() = type?.contains("dismantle", true) == true
+            || type?.contains("cabut", true) == true
 
     val isTicketOrGangguanJob: Boolean
         get() = source_type.equals("ticket", true)
             || ticket_id != null
             || ticket != null
-            || (!isPsbJob && !source_type.equals("survey", true) && (
+            || (!isPsbJob && !isMaintenanceJob && !isSurveyJob && !isSwapJob && !isDismantleJob && (
                 type?.contains("repair", true) == true
                 || type?.contains("trouble", true) == true
-                || type?.contains("maint", true) == true
                 || type?.contains("ticket", true) == true
                 || type?.contains("gangguan", true) == true
                 || type?.equals("internet", true) == true
@@ -134,6 +154,18 @@ data class DsBillingWorkOrder(
                 || type?.equals("disconnect", true) == true
                 || type?.equals("other", true) == true
             ))
+
+    val typeDisplay: String
+        get() = when {
+            isPsbJob -> "Instalasi (PSB)"
+            isSwapJob -> "Ganti ONT"
+            isDismantleJob -> "Cabut ONT"
+            isMaintenanceJob -> "Pemeliharaan"
+            isSurveyJob -> "Survey"
+            type.equals("upgrade", true) -> "Upgrade Paket"
+            isTicketOrGangguanJob -> "Tiket Gangguan"
+            else -> type?.replace('_', ' ')?.replaceFirstChar { it.uppercase() } ?: "Tugas Lapangan"
+        }
 
     val isSlaBreached: Boolean get() = sla_status.equals("breached", true)
     val isSlaWarning: Boolean get() = sla_status.equals("warning", true)
@@ -464,11 +496,21 @@ data class DsBillingOdp(
     val is_full: Boolean = false
 )
 
+data class DsBillingVendor(
+    val id: Long,
+    val code: String? = null,
+    val name: String,
+    val status: String? = null
+)
+
 data class DsBillingProvisionResult(
     val onu: DsBillingOnuDevice?,
     val odp: DsBillingOdpInfo? = null,
     val customer: DsBillingCustomerInfo? = null,
-    val work_order: DsBillingWorkOrderInfo? = null
+    val work_order: DsBillingWorkOrderInfo? = null,
+    val transaction_id: String? = null,
+    val hardware_warning: String? = null,
+    val message: String? = null
 )
 
 data class DsBillingOdpInfo(

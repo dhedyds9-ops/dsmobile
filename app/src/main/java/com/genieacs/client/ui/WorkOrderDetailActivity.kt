@@ -42,6 +42,8 @@ class WorkOrderDetailActivity : AppCompatActivity() {
 
     private var workOrderId: Long = 0L
     private var currentOrder: DsBillingWorkOrder? = null
+    private var isFirstLoad = true
+    private val seededChecklistWoIds = mutableSetOf<Long>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +77,15 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         loadWorkOrderDetail()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (isFirstLoad) {
+            isFirstLoad = false
+        } else if (workOrderId > 0L) {
+            loadWorkOrderDetail()
+        }
+    }
+
     private fun setupToolbar() {
         binding.btnBack.setOnClickListener {
             finish()
@@ -97,16 +108,7 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         // Badges
         binding.tvBadgeWoNumber.text = "#WO-${order.id}"
 
-        val typeStr = when (order.type?.lowercase()) {
-            "installation", "install", "pasang_baru", "psb" -> "Instalasi (PSB)"
-            "repair", "troubleshoot", "gangguan" -> "Tiket Gangguan"
-            "onu_replacement", "ganti_onu", "ganti_ont", "swap_ont" -> "Ganti ONT"
-            "dismantle", "cabut_ont", "cabut_onu" -> "Cabut ONT"
-            "maintenance", "pemeliharaan", "perawatan" -> "Pemeliharaan"
-            "survey" -> "Survey"
-            "upgrade" -> "Upgrade Paket"
-            else -> order.type?.replace("_", " ")?.replaceFirstChar { it.uppercase() } ?: "Instalasi (PSB)"
-        }
+        val typeStr = order.typeDisplay
         binding.tvBadgeWoType.text = typeStr
 
         val prio = order.priority?.lowercase() ?: "medium"
@@ -179,9 +181,64 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         }
 
         // Extract packet if available in customer, description or order
-        val packetName = cust?.package_name?.takeIf { it.isNotBlank() } 
-            ?: (extractPacketName(order.description) ?: "- (Belum Ditentukan)")
-        binding.tvDetailPaket.text = packetName
+        val packetName = cust?.package_name?.takeIf { it.isNotBlank() }
+            ?: extractPacketName(order.description)
+        if (!order.isPsbJob && packetName.isNullOrBlank()) {
+            binding.rowDetailPaket.visibility = View.GONE
+        } else {
+            binding.rowDetailPaket.visibility = View.VISIBLE
+            binding.tvDetailPaket.text = packetName ?: "- (Belum Ditentukan)"
+        }
+
+        // SN ONT terpasang
+        val onuSn = cust?.onu_sn?.takeIf { it.isNotBlank() }
+        if (!onuSn.isNullOrBlank()) {
+            binding.rowDetailSn.visibility = View.VISIBLE
+            binding.tvDetailSn.text = onuSn
+        } else {
+            binding.rowDetailSn.visibility = View.GONE
+        }
+
+        // SLA
+        if (!order.sla_status.isNullOrBlank()) {
+            binding.rowDetailSla.visibility = View.VISIBLE
+            binding.tvDetailSla.text = order.slaDisplay
+            val slaColor = when {
+                order.isSlaBreached -> Color.parseColor("#DC2626")
+                order.isSlaWarning -> Color.parseColor("#D97706")
+                else -> Color.parseColor("#059669")
+            }
+            binding.tvDetailSla.setTextColor(slaColor)
+        } else {
+            binding.rowDetailSla.visibility = View.GONE
+        }
+
+        // Keluhan / Deskripsi
+        val descText = order.description?.takeIf { it.isNotBlank() }
+        if (!descText.isNullOrBlank()) {
+            binding.rowDetailDeskripsi.visibility = View.VISIBLE
+            binding.tvDetailDeskripsiLabel.text = if (order.isTicketOrGangguanJob) "Keluhan" else "Deskripsi"
+            binding.tvDetailDeskripsi.text = descText
+        } else {
+            binding.rowDetailDeskripsi.visibility = View.GONE
+        }
+
+        // Root Cause & Resolution (jika sudah terisi)
+        val rootCauseText = (order.root_cause_label ?: order.root_cause)?.takeIf { it.isNotBlank() }
+        if (!rootCauseText.isNullOrBlank()) {
+            binding.rowDetailRootCause.visibility = View.VISIBLE
+            binding.tvDetailRootCause.text = rootCauseText
+        } else {
+            binding.rowDetailRootCause.visibility = View.GONE
+        }
+
+        val resolutionText = (order.resolution_code_label ?: order.resolution_code)?.takeIf { it.isNotBlank() }
+        if (!resolutionText.isNullOrBlank()) {
+            binding.rowDetailResolution.visibility = View.VISIBLE
+            binding.tvDetailResolution.text = resolutionText
+        } else {
+            binding.rowDetailResolution.visibility = View.GONE
+        }
 
         binding.tvDetailAlamat.text = address
         binding.tvDetailJadwal.text = formatSchedule(order.scheduled_at)
@@ -197,10 +254,20 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         // Foto Bukti Pekerjaan (Evidence Photos)
         renderPhotosGallery(order)
 
-        // Checklist Section
+        // Checklist Section (title & items adaptif per tipe SPK)
+        binding.tvChecklistTitle.text = when {
+            order.isPsbJob -> "Checklist Instalasi"
+            order.isTicketOrGangguanJob -> "Checklist Penanganan Gangguan"
+            order.isMaintenanceJob -> "Checklist Pemeliharaan"
+            order.isSurveyJob -> "Checklist Survey"
+            else -> "Checklist Tugas"
+        }
         renderChecklistSection(order)
 
-        // Integrated Field Actions (PSB Wizard / ONT Diagnostik)
+        // Material Section
+        renderMaterialsSection(order)
+
+        // Integrated Field Actions (PSB Wizard / ONT Diagnostik / Swap / Dismantle)
         setupIntegratedActions(order)
 
         // Primary Action Button
@@ -313,96 +380,124 @@ class WorkOrderDetailActivity : AppCompatActivity() {
     }
 
     private fun setupIntegratedActions(order: DsBillingWorkOrder) {
-        val isInstallation = order.type?.contains("install", true) == true ||
-            order.type?.contains("psb", true) == true ||
-            order.title?.contains("psb", true) == true ||
-            order.title?.contains("pasang baru", true) == true
-
-        val isGangguan = order.type?.contains("repair", true) == true ||
-            order.type?.contains("gangguan", true) == true ||
-            order.type?.contains("trouble", true) == true
-
-        if (isInstallation) {
-            binding.cardWizardAction.visibility = View.VISIBLE
-            binding.ivWizardCardIcon.setImageResource(R.drawable.ic_menu_instalasi)
-            binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#0866F5"))
-            binding.tvWizardCardTitle.text = "Instalasi PSB Terintegrasi"
-            binding.tvWizardCardDesc.text = "Jalankan Wizard 7 Tahap (Paket, ODP, OLT, Barcode ONT, PPPoE, Redaman & Aktivasi) untuk ${order.customer?.name ?: "pelanggan ini"}."
-            binding.btnLaunchWizard.text = "Buka Wizard PSB (7 Tahap)"
-            binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0866F5"))
-            binding.btnLaunchWizard.setOnClickListener {
-                if (order.isPending || order.isAssigned) {
-                    confirmStartOrder(order.id) {
+        when {
+            order.isPsbJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_menu_instalasi)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#0866F5"))
+                binding.tvWizardCardTitle.text = "Instalasi PSB Terintegrasi"
+                binding.tvWizardCardDesc.text = "Jalankan Wizard 7 Tahap (Paket, ODP, OLT, Barcode ONT, PPPoE, Redaman & Aktivasi) untuk ${order.customer?.name ?: "pelanggan ini"}."
+                binding.btnLaunchWizard.text = "Buka Wizard PSB (7 Tahap)"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0866F5"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    if (order.isPending || order.isAssigned) {
+                        confirmStartOrder(order.id) {
+                            launchPsbWizard(order)
+                        }
+                    } else {
                         launchPsbWizard(order)
                     }
-                } else {
-                    launchPsbWizard(order)
                 }
+                binding.btnSecondaryWizard.visibility = View.GONE
             }
-        } else if (isGangguan) {
-            binding.cardWizardAction.visibility = View.VISIBLE
-            binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
-            binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#7C3AED"))
-            binding.tvWizardCardTitle.text = "Diagnostik Lapangan TR-069"
-            binding.tvWizardCardDesc.text = "Inspeksi redaman fiber optik, status PON, dan parameter ONT pelanggan secara real-time."
-            binding.btnLaunchWizard.text = "⚡ Diagnosa ONT"
-            binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#7C3AED"))
-            binding.btnLaunchWizard.setOnClickListener {
-                val targetSn = order.customer?.onu_sn?.takeIf { it.isNotBlank() } ?: ""
-                val intent = Intent(this, DiagnosticActivity::class.java).apply {
-                    putExtra(DiagnosticActivity.EXTRA_SERIAL_NUMBER, targetSn)
+            order.isSwapJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#E11D48"))
+                binding.tvWizardCardTitle.text = "Penggantian / Swap ONT"
+                binding.tvWizardCardDesc.text = "Pindai SN ONT lama dan ONT baru untuk migrasi otomatis konfigurasi PPPoE, Wi-Fi, dan ODP."
+                binding.btnLaunchWizard.text = "🔄 Proses Ganti / Swap ONT"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E11D48"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    launchSwapOnt(order)
                 }
-                startActivity(intent)
+                binding.btnSecondaryWizard.visibility = View.GONE
             }
+            order.isDismantleJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#EA580C"))
+                binding.tvWizardCardTitle.text = "Penarikan / Cabut ONT"
+                binding.tvWizardCardDesc.text = "Catat penarikan perangkat ONT pelanggan dan kembalikan aset ke stok custody."
+                binding.btnLaunchWizard.text = "🔌 Proses Cabut ONT"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EA580C"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    val intent = Intent(this, DismantleActivity::class.java).apply {
+                        order.customer?.onu_sn?.takeIf { it.isNotBlank() }?.let { putExtra(DismantleActivity.EXTRA_SN, it) }
+                        putExtra(DismantleActivity.EXTRA_WORK_ORDER_ID, order.id)
+                        order.ticket_id?.let { putExtra(DismantleActivity.EXTRA_TICKET_ID, it) }
+                    }
+                    startActivity(intent)
+                }
+                binding.btnSecondaryWizard.visibility = View.GONE
+            }
+            order.isTicketOrGangguanJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#7C3AED"))
+                binding.tvWizardCardTitle.text = "Diagnostik Lapangan TR-069"
+                binding.tvWizardCardDesc.text = "Inspeksi redaman fiber optik, status PON, dan parameter ONT pelanggan secara real-time."
+                binding.btnLaunchWizard.text = "⚡ Diagnosa ONT"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#7C3AED"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    val targetSn = order.customer?.onu_sn?.takeIf { it.isNotBlank() } ?: ""
+                    val intent = Intent(this, DiagnosticActivity::class.java).apply {
+                        putExtra(DiagnosticActivity.EXTRA_SERIAL_NUMBER, targetSn)
+                    }
+                    startActivity(intent)
+                }
 
-            binding.btnSecondaryWizard.visibility = View.VISIBLE
-            binding.btnSecondaryWizard.text = "🔄 Ganti / Swap ONT"
-            binding.btnSecondaryWizard.setOnClickListener {
-                val sanitized = com.genieacs.client.utils.CustomerFieldSanitizer.sanitize(order)
-                val intent = Intent(this, ProvisionOntActivity::class.java).apply {
-                    putExtra(ProvisionOntActivity.EXTRA_WORK_ORDER_ID, order.id)
-                    putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_ID, order.customer_id ?: order.customer?.id)
-                    putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_NAME, sanitized.name)
-                    putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_PHONE, sanitized.phone ?: "")
-                    putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_ADDRESS, sanitized.address ?: "")
-                    sanitized.latitude?.let { putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_LATITUDE, it) }
-                    sanitized.longitude?.let { putExtra(ProvisionOntActivity.EXTRA_CUSTOMER_LONGITUDE, it) }
-                    putExtra("EXTRA_IS_SWAP", true)
+                binding.btnSecondaryWizard.visibility = View.VISIBLE
+                binding.btnSecondaryWizard.text = "🔄 Ganti / Swap ONT"
+                binding.btnSecondaryWizard.setOnClickListener {
+                    launchSwapOnt(order)
                 }
-                startActivity(intent)
             }
-        } else if (order.type?.contains("maint", true) == true || order.type?.contains("pelihara", true) == true || order.type?.contains("rawat", true) == true) {
-            binding.cardWizardAction.visibility = View.VISIBLE
-            binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
-            binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#0284C7"))
-            binding.tvWizardCardTitle.text = "Pemeliharaan & Pengecekan Jaringan"
-            binding.tvWizardCardDesc.text = "Lakukan inspeksi redaman kabel optik, pengecekan ODP, dan kelayakan perangkat secara berkala."
-            binding.btnLaunchWizard.text = "⚡ Diagnosa ONT & Redaman"
-            binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0284C7"))
-            binding.btnLaunchWizard.setOnClickListener {
-                val targetSn = order.customer?.onu_sn?.takeIf { it.isNotBlank() } ?: ""
-                val intent = Intent(this, DiagnosticActivity::class.java).apply {
-                    putExtra(DiagnosticActivity.EXTRA_SERIAL_NUMBER, targetSn)
+            order.isMaintenanceJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_diagnosa_pulse)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#0284C7"))
+                binding.tvWizardCardTitle.text = "Pemeliharaan & Pengecekan Jaringan"
+                binding.tvWizardCardDesc.text = "Lakukan inspeksi redaman kabel optik, pengecekan ODP, dan kelayakan perangkat secara berkala."
+                binding.btnLaunchWizard.text = "⚡ Diagnosa ONT & Redaman"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0284C7"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    val targetSn = order.customer?.onu_sn?.takeIf { it.isNotBlank() } ?: ""
+                    val intent = Intent(this, DiagnosticActivity::class.java).apply {
+                        putExtra(DiagnosticActivity.EXTRA_SERIAL_NUMBER, targetSn)
+                    }
+                    startActivity(intent)
                 }
-                startActivity(intent)
+                binding.btnSecondaryWizard.visibility = View.GONE
             }
-            binding.btnSecondaryWizard.visibility = View.GONE
-        } else if (order.type?.contains("survey", true) == true) {
-            binding.cardWizardAction.visibility = View.VISIBLE
-            binding.ivWizardCardIcon.setImageResource(R.drawable.ic_map)
-            binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#16A34A"))
-            binding.tvWizardCardTitle.text = "Survey Lokasi & Coveran"
-            binding.tvWizardCardDesc.text = "Pemeriksaan titik ODP terdekat, estimasi tarikan kabel dropcore, dan validasi titik koordinat GPS calon pelanggan."
-            binding.btnLaunchWizard.text = "🗺️ Buka Peta Jaringan & ODP"
-            binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
-            binding.btnLaunchWizard.setOnClickListener {
-                startActivity(Intent(this, NetworkMapActivity::class.java))
+            order.isSurveyJob -> {
+                binding.cardWizardAction.visibility = View.VISIBLE
+                binding.ivWizardCardIcon.setImageResource(R.drawable.ic_map)
+                binding.ivWizardCardIcon.setColorFilter(Color.parseColor("#16A34A"))
+                binding.tvWizardCardTitle.text = "Survey Lokasi & Coveran"
+                binding.tvWizardCardDesc.text = "Pemeriksaan titik ODP terdekat, estimasi tarikan kabel dropcore, dan validasi titik koordinat GPS calon pelanggan."
+                binding.btnLaunchWizard.text = "🗺️ Buka Peta Jaringan & ODP"
+                binding.btnLaunchWizard.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
+                binding.btnLaunchWizard.setOnClickListener {
+                    startActivity(Intent(this, NetworkMapActivity::class.java))
+                }
+                binding.btnSecondaryWizard.visibility = View.GONE
             }
-            binding.btnSecondaryWizard.visibility = View.GONE
-        } else {
-            binding.cardWizardAction.visibility = View.GONE
-            binding.btnSecondaryWizard.visibility = View.GONE
+            else -> {
+                binding.cardWizardAction.visibility = View.GONE
+                binding.btnSecondaryWizard.visibility = View.GONE
+            }
         }
+    }
+
+    private fun launchSwapOnt(order: DsBillingWorkOrder) {
+        val intent = Intent(this, SwapOntActivity::class.java).apply {
+            order.customer?.onu_sn?.takeIf { it.isNotBlank() }?.let { putExtra(SwapOntActivity.EXTRA_OLD_SN, it) }
+            putExtra(SwapOntActivity.EXTRA_WORK_ORDER_ID, order.id)
+            (order.ticket_id ?: order.ticket?.id)?.let { putExtra(SwapOntActivity.EXTRA_TICKET_ID, it) }
+            (order.customer_id ?: order.customer?.id)?.let { putExtra(SwapOntActivity.EXTRA_CUSTOMER_ID, it) }
+        }
+        startActivity(intent)
     }
 
     private fun launchPsbWizard(order: DsBillingWorkOrder) {
@@ -478,14 +573,103 @@ class WorkOrderDetailActivity : AppCompatActivity() {
 
         val existingChecklists = order.checklists.orEmpty()
         if (existingChecklists.isEmpty()) {
-            // Seed default installation checklist items
-            seedDefaultChecklists(order.id)
+            if (seededChecklistWoIds.add(order.id)) {
+                seedDefaultChecklists(order)
+            }
             return
         }
 
         for (item in existingChecklists) {
             addChecklistView(order.id, item)
         }
+    }
+
+    private fun renderMaterialsSection(order: DsBillingWorkOrder) {
+        val usages = order.materialUsages.orEmpty()
+        binding.layoutMaterialsContainer.removeAllViews()
+        if (usages.isEmpty()) {
+            binding.tvMaterialsEmpty.visibility = View.VISIBLE
+            binding.layoutMaterialsContainer.visibility = View.GONE
+        } else {
+            binding.tvMaterialsEmpty.visibility = View.GONE
+            binding.layoutMaterialsContainer.visibility = View.VISIBLE
+            val primaryColor = androidx.core.content.ContextCompat.getColor(this, R.color.genie_text_primary)
+            val secondaryColor = androidx.core.content.ContextCompat.getColor(this, R.color.genie_text_secondary)
+            usages.forEach { m ->
+                val tv = TextView(this).apply {
+                    val snSuffix = m.serial_number?.takeIf { it.isNotBlank() }?.let { " (SN: $it)" } ?: ""
+                    text = "• ${m.material_name} × ${m.quantity}$snSuffix"
+                    textSize = 13f
+                    setTextColor(primaryColor)
+                    setPadding(0, 4, 0, 4)
+                }
+                binding.layoutMaterialsContainer.addView(tv)
+            }
+            if (order.materials_count > usages.size) {
+                val extraTv = TextView(this).apply {
+                    text = "+${order.materials_count - usages.size} item lainnya"
+                    textSize = 11f
+                    setTextColor(secondaryColor)
+                }
+                binding.layoutMaterialsContainer.addView(extraTv)
+            }
+        }
+
+        binding.btnAddMaterialDetail.isEnabled = !order.isCompleted && !order.isCancelled
+        binding.btnAddMaterialDetail.setOnClickListener {
+            showAddMaterialDialog(order)
+        }
+    }
+
+    private fun showAddMaterialDialog(order: DsBillingWorkOrder) {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 20, 48, 10)
+        }
+        val etName = EditText(this).apply {
+            hint = "Nama Material (cth. Patchcord SC/UPC, Dropcore 50m)"
+        }
+        val etQty = EditText(this).apply {
+            hint = "Jumlah (Qty)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText("1")
+        }
+        val etSn = EditText(this).apply {
+            hint = "Serial Number / MAC (Opsional)"
+        }
+        layout.addView(etName)
+        layout.addView(etQty)
+        layout.addView(etSn)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Catat Pemakaian Material")
+            .setView(layout)
+            .setPositiveButton("Simpan") { _, _ ->
+                val matName = etName.text?.toString()?.trim().orEmpty()
+                val qty = etQty.text?.toString()?.trim()?.toIntOrNull() ?: 1
+                val sn = etSn.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
+                if (matName.isBlank()) {
+                    Toast.makeText(this, "Nama material wajib diisi.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    val res = api.addMaterialUsage(
+                        workOrderId = order.id,
+                        materialId = "MAT-${System.currentTimeMillis() % 10000}",
+                        materialName = matName,
+                        quantity = qty,
+                        serialNumber = sn
+                    )
+                    res.onSuccess {
+                        Toast.makeText(this@WorkOrderDetailActivity, "Material dicatat ke SPK #${order.id}", Toast.LENGTH_SHORT).show()
+                        loadWorkOrderDetail()
+                    }.onFailure { err ->
+                        Toast.makeText(this@WorkOrderDetailActivity, "Gagal mencatat material: ${err.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun addChecklistView(woId: Long, item: DsBillingChecklist) {
@@ -516,34 +700,62 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         binding.layoutChecklistContainer.addView(checkBox)
     }
 
-    private fun seedDefaultChecklists(woId: Long) {
-        val defaults = listOf(
-            "Pasang kabel dropcore",
-            "Instalasi ONU & registrasi",
-            "Konfigurasi PPPoE/WAN"
-        )
+    private fun seedDefaultChecklists(order: DsBillingWorkOrder) {
+        val defaults = when {
+            order.isPsbJob -> listOf(
+                "Pasang kabel dropcore",
+                "Instalasi ONU & registrasi",
+                "Konfigurasi PPPoE/WAN"
+            )
+            order.isTicketOrGangguanJob -> listOf(
+                "Cek indikator & redaman ONT",
+                "Verifikasi jalur kabel / ODP",
+                "Uji koneksi internet pelanggan normal"
+            )
+            order.isMaintenanceJob -> listOf(
+                "Inspeksi fisik kabel & ODP",
+                "Ukur redaman optik berkala",
+                "Perapihan konektor & perangkat"
+            )
+            order.isSurveyJob -> listOf(
+                "Cek ketersediaan port ODP terdekat",
+                "Ukur estimasi jarak tarikan dropcore",
+                "Validasi koordinat GPS calon pelanggan"
+            )
+            order.isSwapJob -> listOf(
+                "Verifikasi SN ONT lama & kondisi",
+                "Registrasi & migrasi ONT baru",
+                "Uji koneksi & redaman pasca-swap"
+            )
+            order.isDismantleJob -> listOf(
+                "Verifikasi identitas pelanggan & SN",
+                "Cabut perangkat ONT & rapikan kabel",
+                "Kembalikan unit ke custody teknisi"
+            )
+            else -> listOf(
+                "Verifikasi lokasi & kondisi lapangan",
+                "Eksekusi pekerjaan sesuai SPK",
+                "Uji hasil pekerjaan"
+            )
+        }
 
         lifecycleScope.launch {
             for (title in defaults) {
-                api.addChecklist(woId, title)
+                api.addChecklist(order.id, title)
             }
-            // Reload to display the new checklist items
-            val res = api.getWorkOrderDetail(woId)
+            val res = api.getWorkOrderDetail(order.id)
             res.onSuccess { updated ->
                 currentOrder = updated
                 binding.layoutChecklistContainer.removeAllViews()
                 for (item in updated.checklists.orEmpty()) {
-                    addChecklistView(woId, item)
+                    addChecklistView(order.id, item)
                 }
             }
         }
     }
 
     private fun updatePrimaryActionButton(order: DsBillingWorkOrder) {
-        val isInstallation = order.type?.contains("install", true) == true ||
-            order.type?.contains("psb", true) == true ||
-            order.title?.contains("psb", true) == true ||
-            order.title?.contains("pasang baru", true) == true
+        val isInstallation = order.isPsbJob
 
         when {
             order.isPending || order.isAssigned -> {
@@ -616,10 +828,9 @@ class WorkOrderDetailActivity : AppCompatActivity() {
 
     private fun confirmCompleteOrder(woId: Long) {
         val order = currentOrder ?: return
-        val isInstallation = order.type?.contains("install", true) == true ||
-            order.type?.contains("psb", true) == true ||
-            order.title?.contains("psb", true) == true ||
-            order.title?.contains("pasang baru", true) == true
+        val isInstallation = order.isPsbJob
+        val isGangguan = order.isTicketOrGangguanJob && !isInstallation
+        val isMaintenance = order.isMaintenanceJob
 
         // Phase 12 Quality & Documentation Gate
         val totalPhotos = (order.evidence_photos?.size ?: 0) + (order.photos?.size ?: 0) + (order.ticket?.photos?.size ?: 0)
@@ -647,13 +858,31 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_complete_spk, null)
         bottomSheet.setContentView(dialogView)
 
-        val tvTitle = dialogView.findViewById<android.widget.TextView>(R.id.tvSpkTitle)
-        val tvChecklistSummary = dialogView.findViewById<android.widget.TextView>(R.id.tvChecklistSummary)
+        val tvTitle = dialogView.findViewById<TextView>(R.id.tvSpkTitle)
+        val tvSubtitle = dialogView.findViewById<TextView>(R.id.tvSpkSubtitle)
+        val tvChecklistSummary = dialogView.findViewById<TextView>(R.id.tvChecklistSummary)
         val etNotes = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etWorkNotes)
         val btnSubmit = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSubmitComplete)
         val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelComplete)
 
-        tvTitle?.text = "Selesaikan SPK #$woId"
+        val layoutGangguan = dialogView.findViewById<View>(R.id.layoutGangguanCompletionFields)
+        val spinnerRootCause = dialogView.findViewById<android.widget.AutoCompleteTextView>(R.id.spinnerRootCause)
+        val spinnerResolution = dialogView.findViewById<android.widget.AutoCompleteTextView>(R.id.spinnerResolutionCode)
+
+        val layoutMaintenance = dialogView.findViewById<View>(R.id.layoutMaintenanceCompletionFields)
+        val spinnerInspection = dialogView.findViewById<android.widget.AutoCompleteTextView>(R.id.spinnerInspectionResult)
+
+        tvTitle?.text = when {
+            isInstallation -> "Selesaikan Instalasi PSB #$woId"
+            isGangguan -> "Selesaikan Penanganan Gangguan #$woId"
+            isMaintenance -> "Selesaikan Pemeliharaan #$woId"
+            else -> "Selesaikan SPK #$woId"
+        }
+        tvSubtitle?.text = when {
+            isGangguan -> "Pilih penyebab gangguan & tindakan perbaikan sebelum menutup SPK."
+            isMaintenance -> "Tentukan hasil inspeksi pemeliharaan sebelum menutup SPK."
+            else -> "Apakah pekerjaan lapangan telah selesai dan siap disubmit?"
+        }
 
         val checklists = order.checklists.orEmpty()
         val totalChecklists = checklists.size
@@ -664,24 +893,125 @@ class WorkOrderDetailActivity : AppCompatActivity() {
             tvChecklistSummary?.text = "Seluruh pekerjaan lapangan terverifikasi ($totalPhotos foto bukti)"
         }
 
+        // Gangguan Root Cause & Resolution options
+        var selectedRootCauseCode: String? = order.root_cause
+        var selectedResolutionCode: String? = order.resolution_code
+
+        val defaultRootCauses = listOf(
+            "cable_cut" to "Kabel Dropcore Putus / Tertekuk",
+            "high_attenuation" to "Redaman Optik Tinggi / Bending",
+            "ont_hardware" to "Modem / ONT Bermasalah / Hang",
+            "odp_port_issue" to "Port / Splitter ODP Bermasalah",
+            "config_auth" to "Konfigurasi PPPoE / Wi-Fi / Auth",
+            "power_outage" to "Listrik / Adaptor Pelanggan Padam",
+            "other" to "Kendala Lainnya"
+        )
+        val defaultResolutions = listOf(
+            "splicing_repair" to "Penyambungan / Penggantian Kabel",
+            "connector_reterminate" to "Re-terminasi Fast Connector / Patchcord",
+            "ont_reconfig_reboot" to "Konfigurasi Ulang / Reboot ONT",
+            "ont_swap" to "Penggantian Unit ONT (Swap)",
+            "odp_port_move" to "Pindah / Perbaikan Port ODP",
+            "customer_education" to "Edukasi / Verifikasi Perangkat Pelanggan",
+            "other" to "Tindakan Perbaikan Lainnya"
+        )
+
+        if (isGangguan) {
+            layoutGangguan?.visibility = View.VISIBLE
+            fun bindDropdown(
+                view: android.widget.AutoCompleteTextView?,
+                items: List<Pair<String, String>>,
+                initialCode: String?,
+                onSelect: (String) -> Unit
+            ) {
+                if (view == null) return
+                val labels = items.map { it.second }
+                view.setAdapter(android.widget.ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels))
+                val initialIdx = items.indexOfFirst { it.first.equals(initialCode, true) }
+                if (initialIdx >= 0) {
+                    view.setText(labels[initialIdx], false)
+                    onSelect(items[initialIdx].first)
+                }
+                view.setOnItemClickListener { _, _, pos, _ ->
+                    onSelect(items[pos].first)
+                }
+            }
+
+            bindDropdown(spinnerRootCause, defaultRootCauses, selectedRootCauseCode) { selectedRootCauseCode = it }
+            bindDropdown(spinnerResolution, defaultResolutions, selectedResolutionCode) { selectedResolutionCode = it }
+
+            lifecycleScope.launch {
+                val optRes = api.getTicketOptions()
+                optRes.onSuccess { map ->
+                    val serverRoots = parseOptionPairs(map["root_causes"])
+                    val serverResolutions = parseOptionPairs(map["resolution_codes"])
+                    if (serverRoots.isNotEmpty()) {
+                        bindDropdown(spinnerRootCause, serverRoots, selectedRootCauseCode) { selectedRootCauseCode = it }
+                    }
+                    if (serverResolutions.isNotEmpty()) {
+                        bindDropdown(spinnerResolution, serverResolutions, selectedResolutionCode) { selectedResolutionCode = it }
+                    }
+                }
+            }
+        }
+
+        // Maintenance Inspection Result
+        var selectedInspectionResult: String = order.inspection_result?.takeIf { it.isNotBlank() } ?: "good"
+        val inspectionOptions = listOf(
+            "good" to "Baik / Normal",
+            "needs_attention" to "Perlu Tindak Lanjut",
+            "critical" to "Kritis / Temuan Masalah"
+        )
+        if (isMaintenance) {
+            layoutMaintenance?.visibility = View.VISIBLE
+            val labels = inspectionOptions.map { it.second }
+            spinnerInspection?.setAdapter(android.widget.ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels))
+            val initIdx = inspectionOptions.indexOfFirst { it.first.equals(selectedInspectionResult, true) }.coerceAtLeast(0)
+            spinnerInspection?.setText(labels[initIdx], false)
+            selectedInspectionResult = inspectionOptions[initIdx].first
+            spinnerInspection?.setOnItemClickListener { _, _, pos, _ ->
+                selectedInspectionResult = inspectionOptions[pos].first
+            }
+        }
+
         btnCancel?.setOnClickListener {
             bottomSheet.dismiss()
         }
 
         btnSubmit?.setOnClickListener {
+            if (isGangguan && (selectedRootCauseCode.isNullOrBlank() || selectedResolutionCode.isNullOrBlank())) {
+                Toast.makeText(this, "Pilih Penyebab Gangguan dan Tindakan Perbaikan terlebih dahulu.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val notes = etNotes?.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
             btnSubmit.isEnabled = false
             btnSubmit.text = "Menyimpan & Validasi..."
 
             lifecycleScope.launch {
                 val loc = LocationHelper.getLastKnownLocation(this@WorkOrderDetailActivity)
+                if (isMaintenance) {
+                    val meas = buildMap<String, Any> {
+                        order.optical_rx_power?.let { put("optical_rx_power", it) }
+                        order.optical_tx_power?.let { put("optical_tx_power", it) }
+                    }.takeIf { it.isNotEmpty() }
+                    api.saveMaintenanceInspection(
+                        workOrderId = woId,
+                        inspectionResult = selectedInspectionResult,
+                        measurements = meas,
+                        recommendations = notes,
+                        hasCriticalIssue = selectedInspectionResult == "critical"
+                    )
+                }
+
                 val res = api.updateWorkOrderStatus(
                     id = woId,
                     targetStatus = "completed",
                     notes = notes,
                     latitude = loc?.latitude,
                     longitude = loc?.longitude,
-                    accuracy = loc?.accuracy
+                    accuracy = loc?.accuracy,
+                    rootCause = if (isGangguan) selectedRootCauseCode else null,
+                    resolutionCode = if (isGangguan) selectedResolutionCode else null
                 )
                 bottomSheet.dismiss()
 
@@ -699,6 +1029,28 @@ class WorkOrderDetailActivity : AppCompatActivity() {
         }
 
         bottomSheet.show()
+    }
+
+    private fun parseOptionPairs(raw: Any?): List<Pair<String, String>> {
+        return when (raw) {
+            is Map<*, *> -> raw.entries.mapNotNull { (k, v) ->
+                val code = k?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                val label = v?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: code
+                code to label
+            }
+            is List<*> -> raw.mapNotNull { item ->
+                when (item) {
+                    is Map<*, *> -> {
+                        val code = (item["code"] ?: item["value"] ?: item["id"] ?: item["key"])?.toString()?.trim()
+                        val label = (item["label"] ?: item["name"] ?: item["title"] ?: code)?.toString()?.trim()
+                        if (!code.isNullOrBlank() && !label.isNullOrBlank()) code to label else null
+                    }
+                    is String -> item.trim().takeIf { it.isNotEmpty() }?.let { it to it }
+                    else -> null
+                }
+            }
+            else -> emptyList()
+        }
     }
 
     private fun extractPacketName(desc: String?): String? {

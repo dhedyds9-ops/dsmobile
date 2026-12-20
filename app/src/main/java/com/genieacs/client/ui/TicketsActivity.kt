@@ -1,14 +1,23 @@
 package com.genieacs.client.ui
 
+import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -21,13 +30,19 @@ import com.genieacs.client.data.network.DsBillingApiService
 import com.genieacs.client.data.pref.AppPreferences
 import com.genieacs.client.databinding.ActivityTicketsBinding
 import com.genieacs.client.databinding.BottomSheetCreateTicketBinding
+import com.genieacs.client.databinding.BottomSheetTicketDetailBinding
 import com.genieacs.client.ui.adapter.TicketAdapter
 import com.genieacs.client.ui.dialog.SelectCustomerDialog
+import com.genieacs.client.utils.ImageCompressor
+import com.genieacs.client.utils.ImageLoader
+import com.genieacs.client.utils.LocationHelper
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.UUID
 
 class TicketsActivity : AppCompatActivity() {
 
@@ -41,6 +56,28 @@ class TicketsActivity : AppCompatActivity() {
     private var activeFilter: String = "all"
     private var currentSearch: String = ""
     private var searchJob: Job? = null
+
+    private var tempCameraFile: File? = null
+    private var activePhotoHandler: ((File?, Uri?) -> Unit)? = null
+
+    private val takePictureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && tempCameraFile != null && tempCameraFile!!.exists()) {
+            activePhotoHandler?.invoke(tempCameraFile, null)
+        }
+    }
+
+    private val pickImageLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.data
+            if (uri != null) {
+                activePhotoHandler?.invoke(null, uri)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -170,6 +207,67 @@ class TicketsActivity : AppCompatActivity() {
         sheet.setContentView(sheetBinding.root)
 
         var selectedCustomerForTicket: DsBillingCustomerItem? = null
+        var selectedCategoryCode: String? = "los"
+        var attachedPhotoFile: File? = null
+        var attachedPhotoUri: Uri? = null
+
+        val defaultCategories = listOf(
+            "los" to "LOS / Koneksi Putus",
+            "slow" to "Koneksi Lambat",
+            "disconnect" to "Putus-Putus / Tidak Stabil",
+            "hardware" to "Modem / ONT Bermasalah",
+            "cable" to "Kabel Dropcore / ODP",
+            "billing" to "Administrasi / Tagihan",
+            "other" to "Gangguan Lainnya"
+        )
+
+        fun bindCategories(items: List<Pair<String, String>>) {
+            val labels = items.map { it.second }
+            sheetBinding.spinnerTicketCategory.setAdapter(
+                ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels)
+            )
+            val initIdx = items.indexOfFirst { it.first.equals(selectedCategoryCode, true) }.coerceAtLeast(0)
+            if (items.isNotEmpty()) {
+                sheetBinding.spinnerTicketCategory.setText(labels[initIdx], false)
+                selectedCategoryCode = items[initIdx].first
+            }
+            sheetBinding.spinnerTicketCategory.setOnItemClickListener { _, _, pos, _ ->
+                selectedCategoryCode = items[pos].first
+            }
+        }
+        bindCategories(defaultCategories)
+
+        lifecycleScope.launch {
+            api.getTicketOptions().onSuccess { map ->
+                val raw = map["categories"] ?: map["issue_categories"] ?: map["ticket_categories"]
+                val serverCategories = parseOptionPairs(raw)
+                if (serverCategories.isNotEmpty()) {
+                    bindCategories(serverCategories)
+                }
+            }
+        }
+
+        sheetBinding.btnPickTicketPhoto.setOnClickListener {
+            promptTicketPhotoPicker { file, uri ->
+                attachedPhotoFile = file
+                attachedPhotoUri = uri
+                if (file != null) {
+                    sheetBinding.ivTicketPhotoPreview.setImageURI(Uri.fromFile(file))
+                } else if (uri != null) {
+                    sheetBinding.ivTicketPhotoPreview.setImageURI(uri)
+                }
+                sheetBinding.ivTicketPhotoPreview.visibility = View.VISIBLE
+                sheetBinding.btnClearTicketPhoto.visibility = View.VISIBLE
+            }
+        }
+
+        sheetBinding.btnClearTicketPhoto.setOnClickListener {
+            attachedPhotoFile = null
+            attachedPhotoUri = null
+            sheetBinding.ivTicketPhotoPreview.setImageDrawable(null)
+            sheetBinding.ivTicketPhotoPreview.visibility = View.GONE
+            sheetBinding.btnClearTicketPhoto.visibility = View.GONE
+        }
 
         // Dialog Pencarian & Pemilihan Pelanggan
         val openCustomerPicker = {
@@ -248,14 +346,40 @@ class TicketsActivity : AppCompatActivity() {
                     title = title,
                     description = fullDesc,
                     customerId = selectedCustomerForTicket?.id,
-                    priority = priority
+                    priority = priority,
+                    category = selectedCategoryCode
                 )
-                sheet.dismiss()
 
-                res.onSuccess {
-                    Toast.makeText(this@TicketsActivity, "Tiket gangguan berhasil dikirim ke NOC!", Toast.LENGTH_LONG).show()
+                res.onSuccess { createdId ->
+                    var photoMsg = ""
+                    if (createdId != null && (attachedPhotoFile != null || attachedPhotoUri != null)) {
+                        val bytes = if (attachedPhotoFile != null) {
+                            ImageCompressor.compressFileToBytes(attachedPhotoFile!!)
+                        } else {
+                            ImageCompressor.compressUriToBytes(this@TicketsActivity, attachedPhotoUri!!)
+                        }
+                        if (bytes.isNotEmpty()) {
+                            val loc = LocationHelper.getLastKnownLocation(this@TicketsActivity)
+                            val uploadRes = api.uploadTicketEvidencePhoto(
+                                ticketId = createdId,
+                                photoType = "before",
+                                imageBytes = bytes,
+                                filename = "ticket_${createdId}_${System.currentTimeMillis()}.jpg",
+                                caption = "Foto awal kendala",
+                                latitude = loc?.latitude,
+                                longitude = loc?.longitude,
+                                accuracy = loc?.accuracy,
+                                uuid = UUID.randomUUID().toString()
+                            )
+                            photoMsg = if (uploadRes.isSuccess) " + foto terlampir" else " (foto gagal diunggah)"
+                        }
+                    }
+                    try { attachedPhotoFile?.delete() } catch (_: Exception) {}
+                    sheet.dismiss()
+                    Toast.makeText(this@TicketsActivity, "Tiket gangguan berhasil dikirim ke NOC$photoMsg!", Toast.LENGTH_LONG).show()
                     loadTickets()
                 }.onFailure { err ->
+                    sheet.dismiss()
                     Toast.makeText(this@TicketsActivity, "Gagal mengirim tiket: ${err.message}", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -265,37 +389,164 @@ class TicketsActivity : AppCompatActivity() {
     }
 
     private fun showTicketDetailDialog(ticket: DsBillingTicketItem) {
-        val photoCount = ticket.photos?.size ?: 0
-        val info = StringBuilder().apply {
-            append("• ID Tiket: #${ticket.id}\n")
-            append("• Judul: ${ticket.title}\n")
-            append("• Status: ${ticket.status.uppercase()}\n")
-            append("• Prioritas: ${ticket.priority.uppercase()}\n")
-            if (!ticket.customer_name.isNullOrBlank()) append("• Klien: ${ticket.customer_name}\n")
-            if (ticket.work_order_id != null) append("• Terkait SPK: #WO-${ticket.work_order_id}\n")
-            if (photoCount > 0) append("• Foto Bukti: $photoCount foto terlampir\n")
-            if (!ticket.created_at.isNullOrBlank()) append("• Dilaporkan: ${ticket.created_at}\n\n")
-            append("Rincian Kendala:\n${ticket.description ?: "-"}")
-        }.toString()
+        val sheet = BottomSheetDialog(this)
+        val detailBinding = BottomSheetTicketDetailBinding.inflate(LayoutInflater.from(this))
+        sheet.setContentView(detailBinding.root)
+
+        detailBinding.btnCloseTicketDetail.setOnClickListener { sheet.dismiss() }
+        detailBinding.tvDetailTicketTitle.text = ticket.title
+        detailBinding.tvDetailTicketMeta.text = "Tiket #${ticket.id} • ${ticket.created_at ?: "Hari ini"}"
+        detailBinding.tvDetailTicketDesc.text = ticket.description?.takeIf { it.isNotBlank() } ?: "-"
+
+        // Status badge
+        val statusNorm = ticket.status.lowercase()
+        when {
+            statusNorm == "resolved" || statusNorm == "closed" || statusNorm == "completed" -> {
+                detailBinding.tvDetailTicketStatus.text = "Selesai"
+                detailBinding.tvDetailTicketStatus.setBackgroundResource(R.drawable.bg_badge_online)
+                detailBinding.tvDetailTicketStatus.setTextColor(ContextCompat.getColor(this, R.color.badge_success_text))
+            }
+            statusNorm == "in_progress" || statusNorm == "started" || statusNorm == "assigned" -> {
+                detailBinding.tvDetailTicketStatus.text = "Dalam Proses"
+                detailBinding.tvDetailTicketStatus.setBackgroundResource(R.drawable.bg_badge_info)
+                detailBinding.tvDetailTicketStatus.setTextColor(ContextCompat.getColor(this, R.color.badge_blue_text))
+            }
+            else -> {
+                detailBinding.tvDetailTicketStatus.text = "Menunggu NOC"
+                detailBinding.tvDetailTicketStatus.setBackgroundResource(R.drawable.bg_badge_warning)
+                detailBinding.tvDetailTicketStatus.setTextColor(ContextCompat.getColor(this, R.color.badge_warning_text))
+            }
+        }
+
+        // Priority badge
+        val prioNorm = ticket.priority.lowercase()
+        when {
+            prioNorm == "urgent" || prioNorm == "critical" -> {
+                detailBinding.tvDetailTicketPriority.text = "DARURAT"
+                detailBinding.tvDetailTicketPriority.setBackgroundResource(R.drawable.bg_badge_offline)
+            }
+            prioNorm == "high" -> {
+                detailBinding.tvDetailTicketPriority.text = "PRIORITAS TINGGI"
+                detailBinding.tvDetailTicketPriority.setBackgroundResource(R.drawable.bg_badge_warning)
+            }
+            else -> {
+                detailBinding.tvDetailTicketPriority.text = "NORMAL"
+                detailBinding.tvDetailTicketPriority.setBackgroundResource(R.drawable.bg_badge_info)
+            }
+        }
+
+        if (!ticket.category.isNullOrBlank()) {
+            detailBinding.tvDetailTicketCategory.visibility = View.VISIBLE
+            detailBinding.tvDetailTicketCategory.text = ticket.category.replace('_', ' ').uppercase()
+        }
+
+        if (!ticket.customer_name.isNullOrBlank()) {
+            detailBinding.tvDetailTicketCustomer.visibility = View.VISIBLE
+            detailBinding.tvDetailTicketCustomer.text = "Pelanggan: ${ticket.customer_name}"
+        }
+
+        if (ticket.work_order_id != null && ticket.work_order_id > 0L) {
+            detailBinding.tvDetailTicketWorkOrder.visibility = View.VISIBLE
+            detailBinding.tvDetailTicketWorkOrder.text = "Terkait SPK: #WO-${ticket.work_order_id}"
+        }
+
+        // Render Photos
+        fun renderTicketPhotos(photos: List<String>) {
+            detailBinding.tvDetailTicketPhotosTitle.text = "📸 Foto Bukti Kendala (${photos.size})"
+            detailBinding.layoutTicketPhotosContainer.removeAllViews()
+            if (photos.isEmpty()) {
+                detailBinding.tvTicketPhotosEmpty.visibility = View.VISIBLE
+                detailBinding.scrollTicketPhotos.visibility = View.GONE
+                return
+            }
+            detailBinding.tvTicketPhotosEmpty.visibility = View.GONE
+            detailBinding.scrollTicketPhotos.visibility = View.VISIBLE
+
+            val density = resources.displayMetrics.density
+            val sizePx = (90 * density).toInt()
+            val marginPx = (8 * density).toInt()
+            for (rawUrl in photos) {
+                val fullUrl = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+                    rawUrl
+                } else {
+                    prefs.dsBillingUrl.trimEnd('/') + "/" + rawUrl.trimStart('/')
+                }
+                val iv = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
+                        marginEnd = marginPx
+                    }
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundResource(R.drawable.bg_card)
+                    clipToOutline = true
+                    setOnClickListener {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(fullUrl)))
+                        } catch (_: Exception) {}
+                    }
+                }
+                ImageLoader.loadImage(this, fullUrl, iv, R.drawable.bg_card)
+                detailBinding.layoutTicketPhotosContainer.addView(iv)
+            }
+        }
+        renderTicketPhotos(ticket.photos.orEmpty())
+
+        detailBinding.btnUploadTicketPhoto.setOnClickListener {
+            promptTicketPhotoPicker { file, uri ->
+                Toast.makeText(this, "Mengunggah foto bukti tiket...", Toast.LENGTH_SHORT).show()
+                lifecycleScope.launch {
+                    val bytes = if (file != null) {
+                        ImageCompressor.compressFileToBytes(file)
+                    } else if (uri != null) {
+                        ImageCompressor.compressUriToBytes(this@TicketsActivity, uri)
+                    } else ByteArray(0)
+
+                    if (bytes.isEmpty()) {
+                        Toast.makeText(this@TicketsActivity, "Gagal membaca gambar", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+
+                    val loc = LocationHelper.getLastKnownLocation(this@TicketsActivity)
+                    val res = api.uploadTicketEvidencePhoto(
+                        ticketId = ticket.id,
+                        photoType = "evidence",
+                        imageBytes = bytes,
+                        filename = "ticket_${ticket.id}_${System.currentTimeMillis()}.jpg",
+                        caption = "Bukti kendala tiket #${ticket.id}",
+                        latitude = loc?.latitude,
+                        longitude = loc?.longitude,
+                        accuracy = loc?.accuracy,
+                        uuid = UUID.randomUUID().toString()
+                    )
+                    try { file?.delete() } catch (_: Exception) {}
+                    res.onSuccess { msg ->
+                        Toast.makeText(this@TicketsActivity, msg, Toast.LENGTH_SHORT).show()
+                        sheet.dismiss()
+                        loadTickets()
+                    }.onFailure { err ->
+                        Toast.makeText(this@TicketsActivity, "Gagal unggah foto: ${err.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
 
         val role = prefs.userRole.uppercase()
         val isTech = role == "TECHNICIAN" || role == "TEKNISI" || role == "STAFF"
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(ticket.title)
-            .setMessage(info)
-            .setPositiveButton("Tutup", null)
-
-        if (isTech && ticket.status != "resolved" && ticket.status != "closed") {
+        val isAdmin = role == "ADMINISTRATOR" || role == "SUPERADMIN" || role == "MANAGER"
+        if ((isTech || isAdmin) && ticket.status != "resolved" && ticket.status != "closed") {
+            detailBinding.btnTicketActionSpk.visibility = View.VISIBLE
             if (ticket.work_order_id != null && ticket.work_order_id > 0) {
-                dialog.setNeutralButton("Buka SPK #WO-${ticket.work_order_id}") { _, _ ->
+                detailBinding.btnTicketActionSpk.text = "Buka SPK #WO-${ticket.work_order_id}"
+                detailBinding.btnTicketActionSpk.setOnClickListener {
+                    sheet.dismiss()
                     val intent = Intent(this, WorkOrderDetailActivity::class.java).apply {
                         putExtra(WorkOrderDetailActivity.EXTRA_WORK_ORDER_ID, ticket.work_order_id)
                     }
                     startActivity(intent)
                 }
             } else {
-                dialog.setNeutralButton("Buka SPK Lapangan") { _, _ ->
+                detailBinding.btnTicketActionSpk.text = "Buka SPK Lapangan (Gangguan)"
+                detailBinding.btnTicketActionSpk.setOnClickListener {
+                    sheet.dismiss()
                     val intent = Intent(this, WorkOrderActivity::class.java).apply {
                         putExtra("initial_tab", "GANGGUAN")
                     }
@@ -304,6 +555,58 @@ class TicketsActivity : AppCompatActivity() {
             }
         }
 
-        dialog.show()
+        sheet.show()
+    }
+
+    private fun promptTicketPhotoPicker(onPicked: (File?, Uri?) -> Unit) {
+        activePhotoHandler = onPicked
+        val options = arrayOf("📸 Ambil Foto (Kamera)", "🖼️ Pilih dari Galeri")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Lampirkan Foto Kendala")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        val file = File(cacheDir, "ticket_cam_${System.currentTimeMillis()}.jpg")
+                        tempCameraFile = file
+                        try {
+                            val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+                            takePictureLauncher.launch(uri)
+                        } catch (e: Exception) {
+                            Toast.makeText(this, "Tidak dapat membuka kamera: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    1 -> {
+                        try {
+                            pickImageLauncher.launch(Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
+                        } catch (e: Exception) {
+                            Toast.makeText(this, "Tidak dapat membuka galeri: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun parseOptionPairs(raw: Any?): List<Pair<String, String>> {
+        return when (raw) {
+            is Map<*, *> -> raw.entries.mapNotNull { (k, v) ->
+                val code = k?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                val label = v?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: code
+                code to label
+            }
+            is List<*> -> raw.mapNotNull { item ->
+                when (item) {
+                    is Map<*, *> -> {
+                        val code = (item["code"] ?: item["value"] ?: item["id"] ?: item["key"])?.toString()?.trim()
+                        val label = (item["label"] ?: item["name"] ?: item["title"] ?: code)?.toString()?.trim()
+                        if (!code.isNullOrBlank() && !label.isNullOrBlank()) code to label else null
+                    }
+                    is String -> item.trim().takeIf { it.isNotEmpty() }?.let { it to it }
+                    else -> null
+                }
+            }
+            else -> emptyList()
+        }
     }
 }

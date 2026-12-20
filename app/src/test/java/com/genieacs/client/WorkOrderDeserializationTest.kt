@@ -97,4 +97,55 @@ class WorkOrderDeserializationTest {
         assertNotNull(wo.permissions)
         assertFalse(wo.permissions?.can_start ?: true)
     }
+
+    @Test
+    fun testWorkOrderJobTypeClassification() {
+        fun wo(type: String?, sourceType: String? = null, title: String? = null, ticketId: Long? = null) =
+            DsBillingWorkOrder(
+                id = 1L,
+                uuid = null,
+                title = title,
+                description = null,
+                type = type,
+                source_type = sourceType,
+                status = "assigned",
+                priority = "medium",
+                scheduled_at = null,
+                started_at = null,
+                completed_at = null,
+                customer_id = null,
+                customer = null,
+                ticket_id = ticketId
+            )
+
+        val psb = wo(type = "pasang_baru")
+        assertTrue(psb.isPsbJob)
+        assertFalse(psb.isTicketOrGangguanJob)
+        assertEquals("Instalasi (PSB)", psb.typeDisplay)
+
+        val gangguan = wo(type = "repair", ticketId = 12L)
+        assertTrue(gangguan.isTicketOrGangguanJob)
+        assertFalse(gangguan.isPsbJob)
+        assertEquals("Tiket Gangguan", gangguan.typeDisplay)
+
+        val maint = wo(type = "maintenance", sourceType = "maintenance")
+        assertTrue(maint.isMaintenanceJob)
+        assertFalse(maint.isTicketOrGangguanJob)
+        assertEquals("Pemeliharaan", maint.typeDisplay)
+
+        val survey = wo(type = "survey", sourceType = "survey")
+        assertTrue(survey.isSurveyJob)
+        assertFalse(survey.isTicketOrGangguanJob)
+        assertEquals("Survey", survey.typeDisplay)
+
+        val swap = wo(type = "swap_ont")
+        assertTrue(swap.isSwapJob)
+        assertFalse(swap.isTicketOrGangguanJob)
+        assertEquals("Ganti ONT", swap.typeDisplay)
+
+        val dismantle = wo(type = "cabut_ont")
+        assertTrue(dismantle.isDismantleJob)
+        assertFalse(dismantle.isTicketOrGangguanJob)
+        assertEquals("Cabut ONT", dismantle.typeDisplay)
+    }
 }

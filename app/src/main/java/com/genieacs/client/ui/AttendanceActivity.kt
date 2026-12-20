@@ -229,6 +229,7 @@ class AttendanceActivity : AppCompatActivity() {
     }
 
     private fun onLocationReceived(loc: Location) {
+        if (isFinishing || isDestroyed) return
         currentLat = loc.latitude
         currentLng = loc.longitude
         currentAccuracy = loc.accuracy

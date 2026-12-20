@@ -42,9 +42,18 @@ class WorkEvidenceBottomSheet(
     private lateinit var prefs: AppPreferences
     private lateinit var apiService: DsBillingApiService
 
+    private data class PhotoSlotConfig(
+        val title: String,
+        val uploadCategory: String,
+        val matchCategories: Set<String>
+    )
+
+    private lateinit var photoSlots: List<PhotoSlotConfig>
+
     private var pendingUploadCategory: String = "general"
     private var tempCameraFile: File? = null
     private var currentLocation: Location? = null
+    private var gpsRequestHandle: LocationHelper.LocationRequestHandle? = null
 
     // Launchers for Camera & Gallery
     private val takePictureLauncher = registerForActivityResult(
@@ -94,8 +103,15 @@ class WorkEvidenceBottomSheet(
 
     private fun setupHeader() {
         val custName = order.customer?.name ?: "Pelanggan"
-        binding.tvEvidenceHeaderTitle.text = "📸 Bukti SPK #${order.id}"
-        binding.tvEvidenceHeaderSubtitle.text = "Pelanggan: $custName • Status: ${order.statusDisplay}"
+        val headerPrefix = when {
+            order.isPsbJob -> "📸 Bukti Instalasi PSB"
+            order.isSurveyJob -> "🗺️ Dokumentasi Survey"
+            order.isMaintenanceJob -> "🔧 Dokumentasi Pemeliharaan"
+            order.isTicketOrGangguanJob -> "⚠️ Bukti Penanganan Gangguan"
+            else -> "📸 Bukti SPK"
+        }
+        binding.tvEvidenceHeaderTitle.text = "$headerPrefix #${order.id}"
+        binding.tvEvidenceHeaderSubtitle.text = "Pelanggan: $custName • ${order.typeDisplay} • ${order.statusDisplay}"
     }
 
     private fun setupGpsSection() {
@@ -107,17 +123,24 @@ class WorkEvidenceBottomSheet(
     }
 
     private fun refreshGpsLocation() {
-        binding.btnRefreshGps.isEnabled = false
-        binding.tvEvidenceGpsCoords.text = "Mencari koordinat GPS terkini..."
+        val ctx = context ?: return
+        val b = _binding ?: return
+        b.btnRefreshGps.isEnabled = false
+        b.tvEvidenceGpsCoords.text = "Mencari koordinat GPS terkini..."
 
-        LocationHelper.requestFreshLocation(requireContext(), timeoutMs = 6000L) { loc ->
-            binding.btnRefreshGps.isEnabled = true
+        gpsRequestHandle?.cancel()
+        gpsRequestHandle = LocationHelper.requestFreshLocation(ctx, timeoutMs = 6000L) { loc ->
+            val currentBinding = _binding ?: return@requestFreshLocation
+            if (!isAdded) return@requestFreshLocation
+            currentBinding.btnRefreshGps.isEnabled = true
             currentLocation = loc
             bindGpsData(loc)
         }
     }
 
     private fun bindGpsData(loc: Location?) {
+        if (!isAdded || _binding == null) return
+        val ctx = context ?: return
         if (loc != null) {
             val lat = loc.latitude
             val lng = loc.longitude
@@ -168,6 +191,22 @@ class WorkEvidenceBottomSheet(
     }
 
     private fun setupOpticalPowerSection() {
+        if (order.isSurveyJob) {
+            binding.cardOpticalPower.visibility = View.GONE
+            return
+        }
+        binding.cardOpticalPower.visibility = View.VISIBLE
+        if (order.isPsbJob) {
+            binding.tvOpticalTitle.text = "⚡ Redaman Aktivasi Optik (OPM)"
+            binding.tvOpticalSubtitle.text = "Wajib ukur setelah aktivasi: Optimal -14 s/d -23 dBm. Loss < -26 dBm."
+        } else if (order.isMaintenanceJob) {
+            binding.tvOpticalTitle.text = "⚡ Pengukuran Redaman Berkala (OPM)"
+            binding.tvOpticalSubtitle.text = "Catat hasil ukur redaman pada titik ODP/pelanggan saat inspeksi."
+        } else {
+            binding.tvOpticalTitle.text = "⚡ Cek Redaman Optik (Jika Terkait Fiber)"
+            binding.tvOpticalSubtitle.text = "Isi jika gangguan terkait sinyal optik / LOS. Optimal -14 s/d -23 dBm."
+        }
+
         if (order.optical_rx_power != null) {
             binding.etOpticalRx.setText(order.optical_rx_power.toString())
         }
@@ -255,8 +294,14 @@ class WorkEvidenceBottomSheet(
         binding.llChecklistContainer.removeAllViews()
 
         if (items.isEmpty()) {
+            val exampleHint = when {
+                order.isPsbJob -> "Tarik dropcore ke ODP & aktivasi ONT (Contoh)"
+                order.isSurveyJob -> "Cek ODP terdekat & validasi koordinat GPS (Contoh)"
+                order.isMaintenanceJob -> "Inspeksi jalur kabel & ukur redaman ODP (Contoh)"
+                else -> "Cek indikator ONT & verifikasi penyebab gangguan (Contoh)"
+            }
             val emptyTv = CheckBox(requireContext()).apply {
-                text = "Tarik dropcore ke ODP & ONT (Contoh)"
+                text = exampleHint
                 isEnabled = false
                 setTextColor(Color.GRAY)
             }
@@ -293,76 +338,93 @@ class WorkEvidenceBottomSheet(
         }
     }
 
-    private fun setupPhotoSection() {
-        val isInstallation = order.type?.contains("install", true) == true ||
-            order.type?.contains("psb", true) == true ||
-            order.title?.contains("psb", true) == true
+    private fun buildPhotoSlots(): List<PhotoSlotConfig> {
+        return when {
+            order.isPsbJob -> listOf(
+                PhotoSlotConfig("📸 Lokasi Sebelum", "before", setOf("before", "kondisi_sebelum", "initial_condition")),
+                PhotoSlotConfig("🛣️ Jalur Kabel", "cable_route", setOf("cable_route", "wiring")),
+                PhotoSlotConfig("🔌 ODC / ODP", "odp", setOf("odp", "odc_odp", "odc")),
+                PhotoSlotConfig("📡 Label ONT/SN", "ont", setOf("ont", "modem")),
+                PhotoSlotConfig("🏠 Hasil Akhir", "after", setOf("after", "kondisi_setelah", "final_result"))
+            )
+            order.isSurveyJob -> listOf(
+                PhotoSlotConfig("📸 Lokasi Rumah", "before", setOf("before", "initial_condition")),
+                PhotoSlotConfig("🛣️ Rencana Jalur", "cable_route", setOf("cable_route", "wiring")),
+                PhotoSlotConfig("🔌 ODP Terdekat", "odp", setOf("odp", "odc_odp")),
+                PhotoSlotConfig("🔍 Tiang / Akses", "inspection", setOf("inspection")),
+                PhotoSlotConfig("🏠 Titik Pasang", "after", setOf("after", "final_result"))
+            )
+            order.isMaintenanceJob -> listOf(
+                PhotoSlotConfig("📸 Kondisi Awal", "before", setOf("before", "kondisi_sebelum", "initial_condition")),
+                PhotoSlotConfig("🔍 Hasil Inspeksi", "inspection", setOf("inspection")),
+                PhotoSlotConfig("⚠️ Temuan Anomali", "fault_point", setOf("fault_point", "damage")),
+                PhotoSlotConfig("🛠️ Perapihan", "repair_process", setOf("repair_process", "action")),
+                PhotoSlotConfig("✅ Kondisi Akhir", "after", setOf("after", "kondisi_setelah", "final_result"))
+            )
+            else -> listOf(
+                PhotoSlotConfig("📸 Kondisi Awal", "before", setOf("before", "kondisi_sebelum", "initial_condition")),
+                PhotoSlotConfig("🔍 Pemeriksaan", "inspection", setOf("inspection")),
+                PhotoSlotConfig("⚠️ Titik Kerusakan", "fault_point", setOf("fault_point", "damage")),
+                PhotoSlotConfig("🛠️ Perbaikan", "repair_process", setOf("repair_process", "action")),
+                PhotoSlotConfig("✅ Hasil Normal", "after", setOf("after", "kondisi_setelah", "final_result"))
+            )
+        }
+    }
 
-        if (isInstallation) {
-            binding.tvTitleBefore.text = "📸 Lokasi Sebelum"
-            binding.tvTitleStage2.text = "🛣️ Jalur Kabel"
-            binding.tvTitleOdp.text = "🔌 ODC / ODP"
-            binding.tvTitleModem.text = "📡 Label ONT/SN"
-            binding.tvTitleAfter.text = "🏠 Hasil Akhir"
-        } else {
-            binding.tvTitleBefore.text = "📸 Kondisi Awal"
-            binding.tvTitleStage2.text = "🔍 Pemeriksaan"
-            binding.tvTitleOdp.text = "⚠️ Titik Kerusakan"
-            binding.tvTitleModem.text = "🛠️ Perbaikan"
-            binding.tvTitleAfter.text = "✅ Hasil Normal"
+    private fun setupPhotoSection() {
+        photoSlots = buildPhotoSlots()
+
+        binding.tvPhotoSectionTitle.text = when {
+            order.isPsbJob -> "📷 Foto Dokumentasi Instalasi PSB"
+            order.isSurveyJob -> "📷 Foto Dokumentasi Survey Coveran"
+            order.isMaintenanceJob -> "📷 Foto Inspeksi Pemeliharaan"
+            else -> "📷 Foto Penanganan Gangguan"
+        }
+        binding.tvPhotoSectionSubtitle.text = when {
+            order.isPsbJob -> "Minimal 2 foto bukti instalasi (sebelum/jalur kabel & ODP/ONT/hasil akhir)."
+            order.isSurveyJob -> "Minimal 1 foto lokasi calon pelanggan atau ODP terdekat."
+            else -> "Minimal 1 foto kondisi/perbaikan gangguan sebagai bukti penyelesaian."
+        }
+
+        val titleViews = listOf(
+            binding.tvTitleBefore,
+            binding.tvTitleStage2,
+            binding.tvTitleOdp,
+            binding.tvTitleModem,
+            binding.tvTitleAfter
+        )
+        val uploadButtons = listOf(
+            binding.btnUploadBefore,
+            binding.btnUploadStage2,
+            binding.btnUploadOdp,
+            binding.btnUploadModem,
+            binding.btnUploadAfter
+        )
+
+        photoSlots.forEachIndexed { idx, slot ->
+            titleViews[idx].text = slot.title
+            uploadButtons[idx].setOnClickListener {
+                promptPhotoPicker(slot.uploadCategory)
+            }
         }
 
         updatePhotoBadges()
-
-        binding.btnUploadBefore.setOnClickListener {
-            promptPhotoPicker("before")
-        }
-        binding.btnUploadStage2.setOnClickListener {
-            val cat = if (isInstallation) "cable_route" else "inspection"
-            promptPhotoPicker(cat)
-        }
-        binding.btnUploadOdp.setOnClickListener {
-            val cat = if (isInstallation) "odp" else "fault_point"
-            promptPhotoPicker(cat)
-        }
-        binding.btnUploadModem.setOnClickListener {
-            val cat = if (isInstallation) "ont" else "repair_process"
-            promptPhotoPicker(cat)
-        }
-        binding.btnUploadAfter.setOnClickListener {
-            promptPhotoPicker("after")
-        }
     }
 
     private fun updatePhotoBadges() {
         val photos = order.evidence_photos ?: emptyList()
-        val isInstallation = order.type?.contains("install", true) == true ||
-            order.type?.contains("psb", true) == true ||
-            order.title?.contains("psb", true) == true
+        val statusViews = listOf(
+            binding.tvStatusBefore,
+            binding.tvStatusStage2,
+            binding.tvStatusOdp,
+            binding.tvStatusModem,
+            binding.tvStatusAfter
+        )
 
-        val beforeCount = photos.count { it.category == "before" || it.category == "initial_condition" }
-        val stage2Count = if (isInstallation) {
-            photos.count { it.category == "cable_route" || it.category == "wiring" }
-        } else {
-            photos.count { it.category == "inspection" }
+        photoSlots.forEachIndexed { idx, slot ->
+            val count = photos.count { it.category.lowercase() in slot.matchCategories }
+            setPhotoStatusBadge(statusViews[idx], count)
         }
-        val odpCount = if (isInstallation) {
-            photos.count { it.category == "odp" || it.category == "odc_odp" }
-        } else {
-            photos.count { it.category == "fault_point" || it.category == "damage" }
-        }
-        val modemCount = if (isInstallation) {
-            photos.count { it.category == "ont" || it.category == "modem" }
-        } else {
-            photos.count { it.category == "repair_process" || it.category == "action" }
-        }
-        val afterCount = photos.count { it.category == "after" || it.category == "final_result" }
-
-        setPhotoStatusBadge(binding.tvStatusBefore, beforeCount)
-        setPhotoStatusBadge(binding.tvStatusStage2, stage2Count)
-        setPhotoStatusBadge(binding.tvStatusOdp, odpCount)
-        setPhotoStatusBadge(binding.tvStatusModem, modemCount)
-        setPhotoStatusBadge(binding.tvStatusAfter, afterCount)
     }
 
     private fun setPhotoStatusBadge(textView: android.widget.TextView, count: Int) {
@@ -512,6 +574,19 @@ class WorkEvidenceBottomSheet(
     }
 
     private fun setupSignatureSection() {
+        if (order.isSurveyJob || order.isMaintenanceJob) {
+            binding.cardSignature.visibility = View.GONE
+            return
+        }
+        binding.cardSignature.visibility = View.VISIBLE
+        if (order.isPsbJob) {
+            binding.tvSignatureTitle.text = "✍️ Tanda Tangan Berita Acara PSB"
+            binding.tvSignatureSubtitle.text = "Minta pelanggan menandatangani bukti serah terima instalasi:"
+        } else {
+            binding.tvSignatureTitle.text = "✍️ Tanda Tangan Pelanggan (Opsional)"
+            binding.tvSignatureSubtitle.text = "Konfirmasi pelanggan bahwa layanan sudah kembali normal:"
+        }
+
         val hasSig = !order.customer_signature.isNullOrBlank()
         if (hasSig) {
             binding.tvSignatureStatus.text = "✅ Sudah Ditandatangani"
@@ -555,6 +630,8 @@ class WorkEvidenceBottomSheet(
     }
 
     override fun onDestroyView() {
+        gpsRequestHandle?.cancel()
+        gpsRequestHandle = null
         super.onDestroyView()
         _binding = null
     }

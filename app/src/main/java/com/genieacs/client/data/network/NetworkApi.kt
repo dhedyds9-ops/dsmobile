@@ -230,6 +230,36 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         }
     }
 
+    suspend fun getVendors(
+        query: String? = null
+    ): Result<List<com.genieacs.client.data.model.DsBillingVendor>> = withContext(Dispatchers.IO) {
+        try {
+            val path = StringBuilder("/api/mobile/network/vendors?")
+            if (!query.isNullOrBlank()) path.append("q=").append(java.net.URLEncoder.encode(query, "UTF-8")).append("&")
+
+            val request = api.newRequestBuilder(path.toString().trimEnd('&', '?'))
+                .get()
+                .build()
+
+            api.client.newCall(request).execute().use { response ->
+                val bodyStr = response.body?.string() ?: ""
+                if (response.isSuccessful) {
+                    val root = JsonParser.parseString(bodyStr).asJsonObject
+                    val dataArr = root.getAsJsonArray("data") ?: com.google.gson.JsonArray()
+                    val list = mutableListOf<com.genieacs.client.data.model.DsBillingVendor>()
+                    dataArr.forEach { el ->
+                        list.add(api.gson.fromJson(el, com.genieacs.client.data.model.DsBillingVendor::class.java))
+                    }
+                    Result.success(list)
+                } else {
+                    Result.failure(Exception(api.extractErrorMessage(bodyStr, response.code)))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun getUnregisteredOnus(
         oltId: Long,
         ponPort: Int? = null
@@ -277,6 +307,7 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         serialNumber: String,
         macAddress: String? = null,
         model: String? = null,
+        onuVendorId: Long? = null,
         workOrderId: Long? = null,
         customerId: Long? = null,
         customerName: String? = null,
@@ -301,6 +332,7 @@ internal class NetworkApi(private val api: DsBillingApiService) {
         tr069StaticIp: String? = null,
         tr069Netmask: String? = null,
         tr069Gateway: String? = null,
+        tr069AcsUrl: String? = null,
         latitude: Double? = null,
         longitude: Double? = null
     ): Result<com.genieacs.client.data.model.DsBillingProvisionResult> = withContext(Dispatchers.IO) {
@@ -312,6 +344,7 @@ internal class NetworkApi(private val api: DsBillingApiService) {
                 addProperty("serial_number", serialNumber)
                 if (!macAddress.isNullOrBlank()) addProperty("mac_address", macAddress)
                 if (!model.isNullOrBlank()) addProperty("model", model)
+                if (onuVendorId != null) addProperty("onu_vendor_id", onuVendorId)
                 if (workOrderId != null) addProperty("work_order_id", workOrderId)
                 if (customerId != null) addProperty("customer_id", customerId)
                 if (!customerName.isNullOrBlank()) addProperty("customer_name", customerName)
@@ -338,6 +371,7 @@ internal class NetworkApi(private val api: DsBillingApiService) {
                 if (!tr069StaticIp.isNullOrBlank()) addProperty("tr069_static_ip", tr069StaticIp)
                 if (!tr069Netmask.isNullOrBlank()) addProperty("tr069_netmask", tr069Netmask)
                 if (!tr069Gateway.isNullOrBlank()) addProperty("tr069_gateway", tr069Gateway)
+                if (!tr069AcsUrl.isNullOrBlank()) addProperty("tr069_acs_url", tr069AcsUrl)
             }.toString().toRequestBody(api.jsonMediaType)
 
             val request = api.newRequestBuilder("/api/mobile/network/devices/provision-ont")
@@ -349,7 +383,17 @@ internal class NetworkApi(private val api: DsBillingApiService) {
                 if (response.isSuccessful) {
                     val root = JsonParser.parseString(bodyStr).asJsonObject
                     val dataObj = root.getAsJsonObject("data")
-                    val result = api.gson.fromJson(dataObj, com.genieacs.client.data.model.DsBillingProvisionResult::class.java)
+                    val parsed = api.gson.fromJson(dataObj, com.genieacs.client.data.model.DsBillingProvisionResult::class.java)
+                    val hwWarning = if (root.has("hardware_warning") && !root.get("hardware_warning").isJsonNull) {
+                        root.get("hardware_warning").asString
+                    } else null
+                    val msg = if (root.has("message") && !root.get("message").isJsonNull) {
+                        root.get("message").asString
+                    } else null
+                    val result = parsed.copy(
+                        hardware_warning = hwWarning ?: parsed.hardware_warning,
+                        message = msg ?: parsed.message
+                    )
                     Result.success(result)
                 } else {
                     Result.failure(Exception(api.extractErrorMessage(bodyStr, response.code)))

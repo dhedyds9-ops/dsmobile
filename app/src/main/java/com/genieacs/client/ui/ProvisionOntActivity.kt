@@ -20,6 +20,7 @@ import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingOdp
 import com.genieacs.client.data.model.DsBillingOlt
 import com.genieacs.client.data.model.DsBillingServiceProfileItem
+import com.genieacs.client.data.model.DsBillingVendor
 import com.genieacs.client.data.model.DsBillingWorkOrder
 import com.genieacs.client.data.network.DsBillingApiService
 import com.genieacs.client.data.pref.AppPreferences
@@ -58,6 +59,7 @@ class ProvisionOntActivity : AppCompatActivity() {
     // Step 3: ODP & Port
     private var availableOdps: List<DsBillingOdp> = emptyList()
     private var selectedOdp: DsBillingOdp? = null
+    private var skipOdp = false
 
     // Step 4: OLT & PON Port
     private var oltsList: List<DsBillingOlt> = emptyList()
@@ -67,6 +69,10 @@ class ProvisionOntActivity : AppCompatActivity() {
     private var selectedWifiSecurityMode: String = "wpa2"
     private var unregisteredOnuDialog: com.genieacs.client.ui.dialog.SelectUnregisteredOnuDialog? = null
     private var provisionedSn: String? = null
+
+    // Step 5: Vendor ONT (onu_vendor_id) — paritas Wizard.php
+    private var vendorsList: List<DsBillingVendor> = emptyList()
+    private var selectedVendor: DsBillingVendor? = null
 
     companion object {
         const val EXTRA_WORK_ORDER_ID = "extra_wo_id"
@@ -150,6 +156,7 @@ class ProvisionOntActivity : AppCompatActivity() {
         loadServiceProfiles()
         loadAvailableOdps()
         loadOlts()
+        loadVendors()
         loadRegisteredCustomers()
 
         updateStepView(1)
@@ -306,6 +313,14 @@ class ProvisionOntActivity : AppCompatActivity() {
                     chip.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.genie_text_secondary))
                 }
             }
+
+            // Navigasi langsung: chip tahap sebelumnya dapat diklik (paritas Wizard.php goToStep).
+            val canNavigateBack = stepNum < step && step < 7
+            chip.isClickable = canNavigateBack
+            chip.isFocusable = canNavigateBack
+            chip.setOnClickListener {
+                if (canNavigateBack) updateStepView(stepNum)
+            }
         }
 
         // Footer buttons handling
@@ -351,7 +366,22 @@ class ProvisionOntActivity : AppCompatActivity() {
                 }
 
                 val rawInputPhone = binding.etStep1CustomerPhone.text?.toString()?.trim()
+                if (rawInputPhone.isNullOrBlank()) {
+                    binding.tilCustomerPhone.error = "Nomor HP pelanggan wajib diisi"
+                    binding.etStep1CustomerPhone.requestFocus()
+                    return false
+                } else {
+                    binding.tilCustomerPhone.error = null
+                }
+
                 val rawInputAddress = binding.etStep1CustomerAddress.text?.toString()?.trim()
+                if (rawInputAddress.isNullOrBlank()) {
+                    binding.tilCustomerAddress.error = "Alamat pelanggan wajib diisi"
+                    binding.etStep1CustomerAddress.requestFocus()
+                    return false
+                } else {
+                    binding.tilCustomerAddress.error = null
+                }
 
                 val sanitized = com.genieacs.client.utils.CustomerFieldSanitizer.sanitize(
                     name = inputName,
@@ -395,10 +425,9 @@ class ProvisionOntActivity : AppCompatActivity() {
                 return true
             }
             3 -> {
+                // ODP opsional (paritas Wizard.php: tersedia opsi "Tanpa ODP").
                 if (selectedOdp == null) {
-                    Toast.makeText(this, "Silakan pilih titik ODP terlebih dahulu.", Toast.LENGTH_SHORT).show()
-                    showOdpSelectionDialog()
-                    return false
+                    return true
                 }
                 val portStr = binding.etStep3OdpPort.text?.toString()?.trim()
                 val port = portStr?.toIntOrNull()
@@ -432,20 +461,29 @@ class ProvisionOntActivity : AppCompatActivity() {
                 }
                 binding.tilSn.error = null
 
-                val ssid = binding.etSsid.text?.toString()?.trim()
-                if (ssid.isNullOrBlank()) {
-                    Toast.makeText(this, "Nama SSID Wi-Fi tidak boleh kosong.", Toast.LENGTH_SHORT).show()
-                    binding.etSsid.requestFocus()
+                // Vendor ONT wajib (paritas Wizard.php: onu_vendor_id required|exists:vendors,id).
+                if (selectedVendor == null && vendorsList.isNotEmpty()) {
+                    binding.tilOnuVendor.error = "Silakan pilih vendor ONT"
+                    Toast.makeText(this, "Silakan pilih vendor ONT terlebih dahulu.", Toast.LENGTH_SHORT).show()
                     return false
+                } else {
+                    binding.tilOnuVendor.error = null
                 }
 
+                // SSID & password Wi-Fi opsional di web (Wizard.php): bila password diisi minimal 8 karakter.
+                val ssid = binding.etSsid.text?.toString()?.trim()
                 if (selectedWifiSecurityMode != "open") {
                     val pass = binding.etWifiPassword.text?.toString()?.trim()
-                    if (pass.isNullOrBlank() || pass.length < 8) {
+                    if (!pass.isNullOrBlank() && pass.length < 8) {
                         Toast.makeText(this, "Password Wi-Fi minimal 8 karakter.", Toast.LENGTH_SHORT).show()
                         binding.etWifiPassword.requestFocus()
                         return false
                     }
+                }
+                if (ssid.isNullOrBlank() && !binding.etWifiPassword.text.isNullOrBlank()) {
+                    Toast.makeText(this, "Nama SSID Wi-Fi wajib diisi bila password diisi.", Toast.LENGTH_SHORT).show()
+                    binding.etSsid.requestFocus()
+                    return false
                 }
 
                 return true
@@ -526,8 +564,12 @@ class ProvisionOntActivity : AppCompatActivity() {
         binding.tvCustomerTypeBadge.setBackgroundResource(R.drawable.bg_badge_rx_good)
         binding.tvCustomerTypeBadge.setTextColor(Color.parseColor("#059669"))
 
-        // Auto prefill PPPoE username if blank
-        if (!cust.code.isNullOrBlank()) {
+        // Auto prefill PPPoE username (prioritaskan username layanan existing jika ada)
+        val existingSvcUsername = cust.service?.username?.takeIf { it.isNotBlank() }
+        if (!existingSvcUsername.isNullOrBlank()) {
+            binding.etPppoeUsername.setText(existingSvcUsername)
+            binding.etStep2PppoeUsername.setText(existingSvcUsername)
+        } else if (!cust.code.isNullOrBlank()) {
             val u = cust.code.lowercase()
             binding.etPppoeUsername.setText(u)
             binding.etStep2PppoeUsername.setText(u)
@@ -544,16 +586,12 @@ class ProvisionOntActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val res = api.getWorkOrders()
             res.onSuccess { list ->
-                // Filter active installation / PSB work orders
+                // SSOT: hanya SPK Instalasi/PSB aktif yang relevan untuk Wizard Provisioning.
+                // Tidak ada auto-select: teknisi wajib memilih SPK secara sadar (paritas Wizard.php).
                 assignedWorkOrders = list.filter { wo ->
                     val status = wo.status.lowercase()
-                    val type = (wo.type ?: "").lowercase()
-                    status != "completed" && status != "closed" && status != "cancelled"
-                }
-
-                // If user doesn't have an active WO selected yet and has an assigned one, auto-select
-                if (workOrderId == null && assignedWorkOrders.isNotEmpty()) {
-                    selectWorkOrder(assignedWorkOrders.first())
+                    val isActive = status != "completed" && status != "closed" && status != "cancelled"
+                    isActive && wo.isPsbJob
                 }
             }
         }
@@ -770,10 +808,11 @@ class ProvisionOntActivity : AppCompatActivity() {
                 profileAdapter.submitList(list)
                 if (list.isNotEmpty()) {
                     binding.layoutEmptyProfiles.visibility = View.GONE
-                    if (selectedServiceProfile == null || !list.any { it.id == selectedServiceProfile?.id }) {
-                        selectedServiceProfile = list.first()
-                        profileAdapter.setSelectedId(list.first().id)
+                    // Tidak ada auto-select paket pertama; teknisi wajib memilih secara sadar (paritas Wizard.php).
+                    if (selectedServiceProfile != null && list.none { it.id == selectedServiceProfile?.id }) {
+                        selectedServiceProfile = null
                     }
+                    profileAdapter.setSelectedId(selectedServiceProfile?.id)
                     applyPackageTypeSmartCredentials()
                 } else {
                     binding.layoutEmptyProfiles.visibility = View.VISIBLE
@@ -792,7 +831,15 @@ class ProvisionOntActivity : AppCompatActivity() {
     // ==========================================
     private fun setupStep3OdpListeners() {
         binding.btnOpenOdpPicker.setOnClickListener {
+            skipOdp = false
             showOdpSelectionDialog()
+        }
+        binding.btnSkipOdp.setOnClickListener {
+            skipOdp = true
+            selectedOdp = null
+            binding.tvStep3SelectedOdp.text = "Tanpa ODP (Dilewati)"
+            binding.tvStep3OdpDetails.text = "Pelanggan tidak diikat ke titik distribusi ODP."
+            Toast.makeText(this, "Tahap ODP dilewati. Lanjutkan ke pemilihan OLT.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -801,10 +848,7 @@ class ProvisionOntActivity : AppCompatActivity() {
             val res = api.getOdps()
             res.onSuccess { list ->
                 availableOdps = list
-                if (list.isNotEmpty() && selectedOdp == null) {
-                    val firstAvailable = list.firstOrNull { it.available_ports > 0 } ?: list.first()
-                    selectOdp(firstAvailable)
-                }
+                // Tidak auto-select ODP: ODP bersifat opsional dan dipilih secara sadar.
             }.onFailure { err ->
                 availableOdps = emptyList()
                 Toast.makeText(this@ProvisionOntActivity, "Gagal memuat ODP: ${err.message}", Toast.LENGTH_LONG).show()
@@ -814,6 +858,7 @@ class ProvisionOntActivity : AppCompatActivity() {
 
     private fun selectOdp(odp: DsBillingOdp) {
         selectedOdp = odp
+        skipOdp = false
         binding.tvStep3SelectedOdp.text = "${odp.code} • ${odp.name}"
         binding.tvStep3OdpDetails.text = "Lokasi: ${odp.address ?: "ODP"} • Sisa ${odp.available_ports} dari ${odp.port_count} Port"
     }
@@ -923,17 +968,41 @@ class ProvisionOntActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadVendors() {
+        lifecycleScope.launch {
+            val res = api.getVendors()
+            res.onSuccess { list ->
+                vendorsList = list
+                val names = list.map { it.name }
+                val adapter = ArrayAdapter(
+                    this@ProvisionOntActivity,
+                    android.R.layout.simple_dropdown_item_1line,
+                    names
+                )
+                binding.actvOnuVendor.setAdapter(adapter)
+                binding.actvOnuVendor.setOnItemClickListener { _, _, position, _ ->
+                    if (position >= 0 && position < vendorsList.size) {
+                        selectedVendor = vendorsList[position]
+                        binding.tilOnuVendor.error = null
+                    }
+                }
+            }.onFailure {
+                vendorsList = emptyList()
+            }
+        }
+    }
+
     private fun detectUnregisteredOnusFromOlt(olt: DsBillingOlt, ponPort: Int?) {
         val portLabel = if (ponPort != null && ponPort > 0) "Port PON $ponPort" else "Semua Port PON"
-        val progressDialog = android.app.ProgressDialog(this).apply {
-            setMessage("Mendeteksi ONT unconfigured pada OLT ${olt.name} ($portLabel)...")
-            setCancelable(false)
-            show()
-        }
+        // Ganti ProgressDialog (deprecated) dengan indikator inline agar aman saat rotate/back.
+        binding.progressBar.visibility = View.VISIBLE
+        binding.btnStep4DetectOlt.isEnabled = false
 
         lifecycleScope.launch {
             val res = api.getUnregisteredOnus(olt.id, ponPort)
-            progressDialog.dismiss()
+            if (isFinishing || isDestroyed) return@launch
+            binding.progressBar.visibility = View.GONE
+            binding.btnStep4DetectOlt.isEnabled = true
             res.onSuccess { rawList ->
                 val list = rawList.filter { item ->
                     val sn = item.serialNumber.trim().uppercase()
@@ -956,6 +1025,8 @@ class ProvisionOntActivity : AppCompatActivity() {
                     onRefreshRequested = {
                         lifecycleScope.launch {
                             val refRes = api.getUnregisteredOnus(olt.id, ponPort)
+                            if (isFinishing || isDestroyed) return@launch
+                            val dlg = unregisteredOnuDialog
                             refRes.onSuccess { updatedList ->
                                 val filtered = updatedList.filter { item ->
                                     val sn = item.serialNumber.trim().uppercase()
@@ -963,9 +1034,9 @@ class ProvisionOntActivity : AppCompatActivity() {
                                     sn != "AUTOMATICALLY" && sn != "AUTO" && sn != "UNCONFIGURED" && sn != "UNKNOWN" &&
                                     !sn.all { it.isLetter() }
                                 }
-                                unregisteredOnuDialog?.updateList(filtered)
+                                if (dlg != null && dlg.isAdded) dlg.updateList(filtered)
                             }.onFailure {
-                                unregisteredOnuDialog?.updateList(emptyList())
+                                if (dlg != null && dlg.isAdded) dlg.updateList(emptyList())
                             }
                         }
                     },
@@ -1069,6 +1140,25 @@ class ProvisionOntActivity : AppCompatActivity() {
             if (model != null) {
                 binding.etModel.setText(model)
             }
+            // Auto-deteksi Vendor ONT dari prefix SN (paritas Wizard.php updatedOnuSn()).
+            if (selectedVendor == null) {
+                val vendorName = when (prefix) {
+                    "ZTEG" -> "ZTE"
+                    "HWTC" -> "Huawei"
+                    "FHTT" -> "FiberHome"
+                    "ALCL" -> "Nokia"
+                    "CIOT", "CDAT" -> "C-Data"
+                    else -> null
+                }
+                val match = vendorName?.let { name ->
+                    vendorsList.firstOrNull { it.name.contains(name, ignoreCase = true) }
+                }
+                if (match != null) {
+                    selectedVendor = match
+                    binding.actvOnuVendor.setText(match.name, false)
+                    binding.tilOnuVendor.error = null
+                }
+            }
             if (binding.etSsid.text.isNullOrBlank() || binding.etSsid.text.toString() == "INETS_WiFi") {
                 val last4 = if (clean.length >= 4) clean.takeLast(4) else clean
                 binding.etSsid.setText("WINETS-$last4")
@@ -1119,9 +1209,23 @@ class ProvisionOntActivity : AppCompatActivity() {
         binding.btnEditStep1.setOnClickListener { updateStepView(1) }
         binding.btnEditStep2.setOnClickListener { updateStepView(2) }
         binding.btnEditStep3.setOnClickListener { updateStepView(3) }
+        binding.btnEditStep4.setOnClickListener { updateStepView(4) }
         binding.btnEditStep5.setOnClickListener { updateStepView(5) }
 
         // Step 7 Action Buttons
+        binding.btnContinueSpkEvidence.setOnClickListener {
+            val woId = workOrderId
+            if (woId != null && woId > 0L) {
+                val intent = Intent(this, WorkOrderDetailActivity::class.java).apply {
+                    putExtra(WorkOrderDetailActivity.EXTRA_WORK_ORDER_ID, woId)
+                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                startActivity(intent)
+            }
+            setResult(Activity.RESULT_OK)
+            finish()
+        }
+
         binding.btnOpenDiagnostic.setOnClickListener {
             val sn = provisionedSn ?: binding.etSn.text?.toString()?.trim()?.uppercase()
             val intent = Intent(this, DiagnosticActivity::class.java).apply {
@@ -1212,6 +1316,7 @@ class ProvisionOntActivity : AppCompatActivity() {
         val tr069StaticIp = binding.etTr069StaticIp.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
         val tr069Netmask = binding.etTr069Netmask.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
         val tr069Gateway = binding.etTr069Gateway.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
+        val tr069AcsUrl = binding.etTr069AcsUrl.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
 
         MaterialAlertDialogBuilder(this)
             .setTitle("Konfirmasi Aktivasi Instalasi")
@@ -1235,7 +1340,8 @@ class ProvisionOntActivity : AppCompatActivity() {
                     tr069Vlan = tr069Vlan,
                     tr069StaticIp = tr069StaticIp,
                     tr069Netmask = tr069Netmask,
-                    tr069Gateway = tr069Gateway
+                    tr069Gateway = tr069Gateway,
+                    tr069AcsUrl = tr069AcsUrl
                 )
             }
             .setNegativeButton("Periksa Ulang", null)
@@ -1260,7 +1366,8 @@ class ProvisionOntActivity : AppCompatActivity() {
         tr069Vlan: Int,
         tr069StaticIp: String?,
         tr069Netmask: String?,
-        tr069Gateway: String?
+        tr069Gateway: String?,
+        tr069AcsUrl: String?
     ) {
         binding.btnFinalActivate.isEnabled = false
         binding.progressBar.visibility = View.VISIBLE
@@ -1270,6 +1377,7 @@ class ProvisionOntActivity : AppCompatActivity() {
                 serialNumber = sn,
                 macAddress = mac,
                 model = model,
+                onuVendorId = selectedVendor?.id,
                 workOrderId = workOrderId,
                 customerId = customerId,
                 customerName = customerName,
@@ -1295,7 +1403,8 @@ class ProvisionOntActivity : AppCompatActivity() {
                 tr069Vlan = tr069Vlan,
                 tr069StaticIp = tr069StaticIp,
                 tr069Netmask = tr069Netmask,
-                tr069Gateway = tr069Gateway
+                tr069Gateway = tr069Gateway,
+                tr069AcsUrl = tr069AcsUrl
             )
 
             binding.progressBar.visibility = View.GONE
@@ -1307,18 +1416,36 @@ class ProvisionOntActivity : AppCompatActivity() {
                 // Move directly to Step 7 (Hasil Akhir)
                 updateStepView(7)
 
+                // SSOT: tampilkan status nyata dari respons backend, bukan teks hardcoded.
+                val hwWarning = result.hardware_warning?.takeIf { it.isNotBlank() }
+                val backendMessage = result.message?.takeIf { it.isNotBlank() }
+
                 binding.ivResultIcon.setImageResource(R.drawable.ic_check_circle)
                 binding.ivResultIcon.setColorFilter(Color.parseColor("#16A36A"))
-                binding.tvResultTitle.text = "Instalasi PSB Berhasil!"
-                binding.tvResultSubtitle.text = "Perangkat ONT & layanan telah tersinkronisasi ke OLT & GenieACS"
-                binding.cardErrorResult.visibility = View.GONE
+                binding.tvResultTitle.text = if (hwWarning != null) "Instalasi Tersimpan (Perlu Perhatian)" else "Instalasi PSB Berhasil!"
+                binding.tvResultSubtitle.text = backendMessage ?: "Perangkat ONT & layanan telah tersinkronisasi ke OLT & GenieACS"
 
-                binding.tvStatusOlt.text = "TERHUBUNG (PON $ponPort)"
+                if (hwWarning != null) {
+                    binding.cardErrorResult.visibility = View.VISIBLE
+                    binding.tvErrorMessage.text = hwWarning
+                } else {
+                    binding.cardErrorResult.visibility = View.GONE
+                }
+
+                binding.tvStatusOlt.text = if (hwWarning != null) "TERHUBUNG (PERINGATAN)" else "TERHUBUNG (PON $ponPort)"
                 binding.tvStatusGenieAcs.text = "PROVISIONED"
-                binding.tvStatusTr069.text = "ONLINE / INFORM READY"
+                binding.tvStatusTr069.text = if (hwWarning != null) "SYNC WARNING / CEK MANUAL" else "ONLINE / INFORM READY"
                 binding.tvResultSn.text = provisionedSn
                 binding.tvResultCustomer.text = "${customerName ?: "Pelanggan"} • ${selectedServiceProfile?.name ?: "Standar"}"
-                binding.tvResultWorkOrder.text = "SELESAI (RESOLVED)"
+                if (workOrderId != null && workOrderId!! > 0L) {
+                    binding.tvResultWorkOrder.text = "SIAP DOKUMENTASI & TUTUP SPK #${workOrderId}"
+                    binding.btnContinueSpkEvidence.visibility = View.VISIBLE
+                    binding.btnFinishWizard.text = "Tutup Wizard"
+                } else {
+                    binding.tvResultWorkOrder.text = "AKTIVASI MANDIRI SELESAI"
+                    binding.btnContinueSpkEvidence.visibility = View.GONE
+                    binding.btnFinishWizard.text = "Selesai & Dashboard"
+                }
 
                 Toast.makeText(this@ProvisionOntActivity, "Aktivasi Berhasil Diselesaikan!", Toast.LENGTH_LONG).show()
             }.onFailure { err ->

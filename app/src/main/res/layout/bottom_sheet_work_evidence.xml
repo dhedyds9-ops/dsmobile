@@ -204,6 +204,7 @@
 
             <!-- ================= SECTION 1: REDAMAN OPTIK (OPM) ================= -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardOpticalPower"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
@@ -220,6 +221,7 @@
                     android:padding="14dp">
 
                     <TextView
+                        android:id="@+id/tvOpticalTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="⚡ Pengukuran Redaman Optik (OPM)"
@@ -228,6 +230,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvOpticalSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -590,6 +593,7 @@
 
             <!-- ================= SECTION 4: TANDA TANGAN DIGITAL ================= -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSignature"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/genie_card_bg"
@@ -611,6 +615,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tvSignatureTitle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -630,6 +635,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvSignatureSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

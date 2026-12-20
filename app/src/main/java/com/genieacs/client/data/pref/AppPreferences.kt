@@ -276,7 +276,11 @@ class AppPreferences(context: Context) {
         val r = userRole.uppercase()
         return r == "WAREHOUSE" || r == "ADMIN_GUDANG" || r == "ADMINISTRATOR" || r == "MANAGER"
     }
-    val isAdministrator: Boolean get() = userRole.equals("ADMINISTRATOR", ignoreCase = true)
+    val isAdministrator: Boolean
+        get() {
+            val r = userRole.uppercase()
+            return r == "ADMINISTRATOR" || r == "SUPERADMIN" || r == "ADMIN"
+        }
     val isManager: Boolean get() = userRole.equals("MANAGER", ignoreCase = true) || isAdministrator
     val isReseller: Boolean get() = userRole.equals("RESELLER", ignoreCase = true)
 

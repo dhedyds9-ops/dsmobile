@@ -1665,20 +1665,6 @@ class MainActivity : AppCompatActivity() {
         sheet.show(supportFragmentManager, com.genieacs.client.ui.dialog.AttendanceBottomSheet.TAG)
     }
 
-    private fun showSwapOntDialog() {
-        val sheet = com.genieacs.client.ui.dialog.SwapOntBottomSheet {
-            loadDevices()
-        }
-        sheet.show(supportFragmentManager, com.genieacs.client.ui.dialog.SwapOntBottomSheet.TAG)
-    }
-
-    private fun showDismantleDialog() {
-        val sheet = com.genieacs.client.ui.dialog.DismantleBottomSheet {
-            loadDevices()
-        }
-        sheet.show(supportFragmentManager, com.genieacs.client.ui.dialog.DismantleBottomSheet.TAG)
-    }
-
     private fun showPayrollDialog() {
         val api = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
         lifecycleScope.launch {
