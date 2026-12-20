@@ -41,6 +41,9 @@ class DeviceActivity : AppCompatActivity() {
     private var selectedOltFilter: DsBillingOlt? = null
     private var activeTab: String = "ACS" // ACS (GenieACS), OLT_ONU (ONU dari OLT), OLT (Core)
 
+    // Guard anti-double-tap untuk aksi ONU (pengganti modal ProgressDialog yang dulu memblokir input).
+    private var onuActionInProgress = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDeviceBinding.inflate(layoutInflater)
@@ -594,15 +597,15 @@ class DeviceActivity : AppCompatActivity() {
     }
 
     private fun openCustomerPickerForOnu(targetIdentifier: String, dev: DeviceItem) {
-        val progress = android.app.ProgressDialog(this).apply {
-            setMessage("Memuat daftar pelanggan reseller...")
-            setCancelable(false)
-            show()
-        }
+        if (onuActionInProgress) return
+        onuActionInProgress = true
+        binding.swipeRefreshOnu.isRefreshing = true
 
         lifecycleScope.launch {
             val res = api.getCustomers()
-            progress.dismiss()
+            binding.swipeRefreshOnu.isRefreshing = false
+            onuActionInProgress = false
+            if (isFinishing || isDestroyed) return@launch
 
             res.onSuccess { rawCustomers ->
                 val customers = SelectCustomerDialog.sanitizeCustomers(rawCustomers)
@@ -624,15 +627,15 @@ class DeviceActivity : AppCompatActivity() {
     }
 
     private fun assignCustomerToOnu(targetIdentifier: String, dev: DeviceItem, customer: DsBillingCustomerItem) {
-        val progress = android.app.ProgressDialog(this).apply {
-            setMessage("Menautkan ${dev.serialNumber} ke ${customer.name}...")
-            setCancelable(false)
-            show()
-        }
+        if (onuActionInProgress) return
+        onuActionInProgress = true
+        binding.swipeRefreshOnu.isRefreshing = true
 
         lifecycleScope.launch {
             val res = api.updateOnuName(targetIdentifier, customer.name ?: "Pelanggan #${customer.id}", customer.id)
-            progress.dismiss()
+            binding.swipeRefreshOnu.isRefreshing = false
+            onuActionInProgress = false
+            if (isFinishing || isDestroyed) return@launch
 
             res.onSuccess { msg ->
                 Toast.makeText(this@DeviceActivity, "✅ $msg", Toast.LENGTH_SHORT).show()

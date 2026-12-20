@@ -84,6 +84,16 @@
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
+                <!-- Inline loading indicator (menggantikan ProgressDialog) -->
+                <ProgressBar
+                    android:id="@+id/progressBarHeader"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="8dp"
+                    android:indeterminateTint="#F1F5F9"
+                    android:visibility="gone" />
+
                 <!-- Notification Bell with Red Badge -->
                 <FrameLayout
                     android:id="@+id/btnNotificationContainer"

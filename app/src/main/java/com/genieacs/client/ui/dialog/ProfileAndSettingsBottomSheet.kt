@@ -28,6 +28,9 @@ class ProfileAndSettingsBottomSheet : BottomSheetDialogFragment() {
     var onThemeChangedListener: (() -> Unit)? = null
     var onLogoutListener: (() -> Unit)? = null
 
+    // Guard anti-double-tap saat memeriksa pembaruan (pengganti modal ProgressDialog).
+    private var isCheckingUpdate = false
+
     companion object {
         const val TAG = "ProfileAndSettingsBottomSheet"
     }
@@ -150,6 +153,7 @@ class ProfileAndSettingsBottomSheet : BottomSheetDialogFragment() {
 
         // Check Update (OTA)
         binding.btnRowCheckUpdate.setOnClickListener {
+            if (isCheckingUpdate) return@setOnClickListener
             val ctx = requireContext()
             val act = activity as? AppCompatActivity ?: return@setOnClickListener
             val pInfo = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0) } catch (_: Exception) { null }
@@ -160,16 +164,14 @@ class ProfileAndSettingsBottomSheet : BottomSheetDialogFragment() {
                 pInfo?.versionCode ?: 1
             }
 
-            val progress = android.app.ProgressDialog(ctx).apply {
-                setMessage("Memeriksa pembaruan aplikasi...")
-                setCancelable(false)
-                show()
-            }
+            isCheckingUpdate = true
+            binding.progressBarSheetHeader.visibility = View.VISIBLE
 
             act.lifecycleScope.launch {
                 val api = com.genieacs.client.data.network.DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
                 val result = api.checkUpdate(vCode)
-                try { progress.dismiss() } catch (_: Exception) {}
+                isCheckingUpdate = false
+                if (_binding != null) binding.progressBarSheetHeader.visibility = View.GONE
 
                 if (act.isFinishing || act.isDestroyed) return@launch
 

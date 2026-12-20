@@ -3,6 +3,7 @@ package com.genieacs.client.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -18,6 +19,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var prefs: AppPreferences
+
+    // Guard anti-double-tap saat memeriksa pembaruan (pengganti modal ProgressDialog).
+    private var isCheckingUpdate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -144,6 +148,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // 8. Tentang Aplikasi & Cek Pembaruan
         binding.btnSettingAbout.setOnClickListener {
+            if (isCheckingUpdate) return@setOnClickListener
             val pInfo = try { packageManager.getPackageInfo(packageName, 0) } catch (_: Exception) { null }
             val vName = pInfo?.versionName ?: "1.1.2"
             val vCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -153,16 +158,15 @@ class SettingsActivity : AppCompatActivity() {
                 pInfo?.versionCode ?: 1
             }
 
-            val progress = android.app.ProgressDialog(this).apply {
-                setMessage("Memeriksa pembaruan aplikasi...")
-                setCancelable(false)
-                show()
-            }
+            isCheckingUpdate = true
+            binding.progressBarTop.visibility = View.VISIBLE
 
             this@SettingsActivity.lifecycleScope.launch {
                 val api = com.genieacs.client.data.network.DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
                 val result = api.checkUpdate(vCode)
-                try { progress.dismiss() } catch (_: Exception) {}
+                isCheckingUpdate = false
+                if (isFinishing || isDestroyed) return@launch
+                binding.progressBarTop.visibility = View.GONE
 
                 result.onSuccess { updateInfo ->
                     if (updateInfo.update_available) {

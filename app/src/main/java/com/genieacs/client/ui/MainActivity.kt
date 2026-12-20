@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
     private var allCustomers: List<DsBillingCustomerItem> = emptyList()
     private var isShiftActive: Boolean = false
 
+    // Guard anti-double-tap saat memverifikasi SPK PSB (pengganti modal ProgressDialog).
+    private var isCheckingInstallation: Boolean = false
+
     private var allDevices: List<DeviceItem> = emptyList()
     private var acsDevicesList: List<DeviceItem> = emptyList()
     private var oltOnuDevicesList: List<DeviceItem> = emptyList()
@@ -1519,6 +1522,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkAndLaunchInstallation() {
+        if (isCheckingInstallation) return
         val role = prefs.userRole.uppercase()
         val isReseller = role == "RESELLER" || prefs.isReseller
         val isAdminOrManager = role == "ADMINISTRATOR" || role == "SUPERADMIN" || role == "MANAGER"
@@ -1537,16 +1541,15 @@ class MainActivity : AppCompatActivity() {
 
         // 3. TEKNISI LAPANGAN: Wajib memiliki Absensi Masuk (Shift Aktif) & Wajib memiliki SPK aktif dari Dispatcher
         requireActiveAttendance("Pasang ONT") {
+            isCheckingInstallation = true
+            binding.progressBarHeader.visibility = View.VISIBLE
             val api = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
-            val progress = android.app.ProgressDialog(this).apply {
-                setMessage("Memeriksa Surat Perintah Kerja (SPK) PSB...")
-                setCancelable(false)
-                show()
-            }
 
             lifecycleScope.launch {
                 val result = api.getWorkOrders(status = "assigned,in_progress,pending")
-                progress.dismiss()
+                isCheckingInstallation = false
+                if (isFinishing || isDestroyed) return@launch
+                binding.progressBarHeader.visibility = View.GONE
 
                 result.onSuccess { allOrders ->
                     // Filter hanya SPK bertipe PSB / Instalasi (Parity 100% dengan Wizard.php)

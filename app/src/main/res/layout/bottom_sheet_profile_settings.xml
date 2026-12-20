@@ -41,6 +41,16 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
+            <!-- Inline loading indicator (menggantikan ProgressDialog) -->
+            <ProgressBar
+                android:id="@+id/progressBarSheetHeader"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginEnd="6dp"
+                android:indeterminateTint="@color/genie_text_secondary"
+                android:visibility="gone" />
+
             <ImageButton
                 android:id="@+id/btnCloseProfile"
                 android:layout_width="36dp"
