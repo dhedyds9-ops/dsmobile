@@ -40,10 +40,13 @@ class DsBillingApiService(
     private val authToken: String = ""
 ) {
 
-    internal val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
+    /**
+     * Client per-instance dibuat dari [sharedClient] via newBuilder() sehingga
+     * connection pool & thread pool OkHttp dipakai bersama lintas Activity
+     * (menghindari pembuatan pool baru setiap Activity dibuka), sementara
+     * interceptor token tetap spesifik per instance.
+     */
+    internal val client: OkHttpClient = sharedClient.newBuilder()
         .addInterceptor(createSessionExpiredInterceptor(authToken))
         .build()
 
@@ -64,6 +67,22 @@ class DsBillingApiService(
     private val attendanceApi by lazy { AttendanceApi(this) }
 
     companion object {
+        /**
+         * OkHttpClient dasar bersama (singleton) — connection pool & thread pool
+         * dipakai ulang oleh semua instance DsBillingApiService sehingga koneksi
+         * TCP tetap hangat dan tidak dibuat ulang setiap Activity dibuka.
+         */
+        private val sharedClient: OkHttpClient by lazy {
+            OkHttpClient.Builder()
+                .connectTimeout(12, TimeUnit.SECONDS)
+                .readTimeout(20, TimeUnit.SECONDS)
+                .writeTimeout(15, TimeUnit.SECONDS)
+                .callTimeout(90, TimeUnit.SECONDS)
+                .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
+                .retryOnConnectionFailure(true)
+                .build()
+        }
+
         fun createSessionExpiredInterceptor(authToken: String): okhttp3.Interceptor {
             return okhttp3.Interceptor { chain ->
                 val request = chain.request()

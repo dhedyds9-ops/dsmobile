@@ -38,6 +38,7 @@ import com.genieacs.client.ui.dialog.ServerConfigDialog
 import com.genieacs.client.ui.dialog.VoiceAssistBottomSheet
 import com.genieacs.client.ui.dialog.WorkOrdersBottomSheet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 
@@ -59,6 +60,13 @@ class MainActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private var selectedTagFilter: String? = null
     private var remoteDeviceSearchJob: kotlinx.coroutines.Job? = null
+    // Cooldown reload daftar perangkat saat onResume agar tidak fetch ulang setiap kembali ke dashboard.
+    private var lastDeviceLoadAt: Long = 0L
+
+    private companion object {
+        // Jeda minimum antar reload daftar perangkat pada onResume (ms).
+        const val DEVICE_RELOAD_COOLDOWN_MS = 60_000L
+    }
 
     enum class FilterType {
         ALL, ONLINE, OFFLINE, BAD_RX
@@ -999,6 +1007,9 @@ class MainActivity : AppCompatActivity() {
         val role = prefs.userRole.uppercase()
 
         lifecycleScope.launch {
+            // Mulai request work order lebih awal agar berjalan PARALEL dengan pemuatan absensi.
+            val woDeferred = async { api.getWorkOrders() }
+
             if (role == "RESELLER") {
                 // Reseller: Kartu Shift Absensi DISEMBUNYIKAN
                 isShiftActive = true
@@ -1067,7 +1078,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Work orders summary count
-            val woResult = api.getWorkOrders()
+            val woResult = woDeferred.await()
             var activeWo = 0
             var completedWo = 0
             var totalWo = 0
@@ -2016,7 +2027,9 @@ class MainActivity : AppCompatActivity() {
             refreshDashboardData()
             updateNotificationBadge()
             com.genieacs.client.notification.NotificationPoller.triggerImmediateCheck(this)
-            if (allDevices.isNotEmpty()) {
+            if (allDevices.isNotEmpty() &&
+                System.currentTimeMillis() - lastDeviceLoadAt > DEVICE_RELOAD_COOLDOWN_MS
+            ) {
                 loadDevices(silent = true)
             }
         }
@@ -2124,6 +2137,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadDevices(silent: Boolean = false) {
+        lastDeviceLoadAt = System.currentTimeMillis()
         if (!silent) {
             binding.swipeRefresh.isRefreshing = true
             binding.progressBar.visibility = if (allDevices.isEmpty()) View.VISIBLE else View.GONE
@@ -2133,9 +2147,12 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val api = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
 
-            // Fetch GenieACS (/acs/devices) and OLT ONUs (/noc/onus) strictly separated
-            val acsRes = nbiService.getDevices()
-            val oltRes = api.searchNetworkDevices("", source = "olt")
+            // Fetch GenieACS (/acs/devices) dan OLT ONUs (/noc/onus) secara PARALEL agar
+            // total waktu = request terlama, bukan penjumlahan keduanya.
+            val acsDeferred = async { nbiService.getDevices() }
+            val oltDeferred = async { api.searchNetworkDevices("", source = "olt") }
+            val acsRes = acsDeferred.await()
+            val oltRes = oltDeferred.await()
 
             binding.swipeRefresh.isRefreshing = false
             binding.progressBar.visibility = View.GONE
@@ -2387,6 +2404,9 @@ class MainActivity : AppCompatActivity() {
         if (filtered.isEmpty() && searchQuery.length >= 3) {
             remoteDeviceSearchJob?.cancel()
             remoteDeviceSearchJob = lifecycleScope.launch {
+                // Debounce: tunggu jeda singkat; jika pengguna mengetik lagi, job ini dibatalkan
+                // sebelum sempat memanggil backend (mencegah 1 request per keystroke).
+                delay(350)
                 val api = DsBillingApiService(prefs.dsBillingUrl, prefs.dsBillingToken)
                 val res = api.searchNetworkDevices(searchQuery)
                 res.onSuccess { backendList ->
