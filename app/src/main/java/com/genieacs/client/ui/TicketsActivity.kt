@@ -270,38 +270,51 @@ class TicketsActivity : AppCompatActivity() {
             sheetBinding.btnClearTicketPhoto.visibility = View.GONE
         }
 
+        // Terapkan pelanggan terpilih ke form tiket
+        val applySelectedCustomer: (DsBillingCustomerItem) -> Unit = { cust ->
+            selectedCustomerForTicket = cust
+            val label = "${cust.name ?: "Pelanggan"} (#${cust.code ?: cust.id})"
+            sheetBinding.etTicketCustomer.setText(label)
+            sheetBinding.tilTicketCustomer.error = null
+
+            if (sheetBinding.etTicketTitle.text.isNullOrBlank()) {
+                sheetBinding.etTicketTitle.setText("[Gangguan] ${cust.name ?: "Klien"} - ")
+                sheetBinding.etTicketTitle.setSelection(sheetBinding.etTicketTitle.text?.length ?: 0)
+            }
+        }
+
+        // SSOT: pencarian pelanggan didelegasikan ke server agar seluruh data
+        // (melebihi limit 100 backend) tetap dapat ditemukan, bukan hanya filter lokal.
+        val customerSearchProvider: suspend (String) -> List<DsBillingCustomerItem> = { query ->
+            api.getCustomers(search = query).getOrElse { emptyList<DsBillingCustomerItem>() }
+        }
+
         // Dialog Pencarian & Pemilihan Pelanggan
+        var isCustomerPickerLoading = false
         val openCustomerPicker = {
             if (cachedCustomers.isNotEmpty()) {
-                SelectCustomerDialog.show(supportFragmentManager, cachedCustomers) { cust ->
-                    selectedCustomerForTicket = cust
-                    val label = "${cust.name ?: "Pelanggan"} (#${cust.code ?: cust.id})"
-                    sheetBinding.etTicketCustomer.setText(label)
-                    sheetBinding.tilTicketCustomer.error = null
-
-                    if (sheetBinding.etTicketTitle.text.isNullOrBlank()) {
-                        sheetBinding.etTicketTitle.setText("[Gangguan] ${cust.name ?: "Klien"} - ")
-                        sheetBinding.etTicketTitle.setSelection(sheetBinding.etTicketTitle.text?.length ?: 0)
-                    }
-                }
-            } else {
+                SelectCustomerDialog.show(
+                    supportFragmentManager,
+                    cachedCustomers,
+                    searchProvider = customerSearchProvider,
+                    onSelected = applySelectedCustomer
+                )
+            } else if (!isCustomerPickerLoading) {
+                isCustomerPickerLoading = true
                 sheetBinding.tilTicketCustomer.helperText = "Memuat daftar pelanggan..."
                 lifecycleScope.launch {
                     val res = api.getCustomers()
+                    isCustomerPickerLoading = false
+                    if (isFinishing || isDestroyed) return@launch
                     res.onSuccess { list ->
                         cachedCustomers = list
                         sheetBinding.tilTicketCustomer.helperText = "Ketuk untuk mencari & memilih pelanggan"
-                        SelectCustomerDialog.show(supportFragmentManager, list) { cust ->
-                            selectedCustomerForTicket = cust
-                            val label = "${cust.name ?: "Pelanggan"} (#${cust.code ?: cust.id})"
-                            sheetBinding.etTicketCustomer.setText(label)
-                            sheetBinding.tilTicketCustomer.error = null
-
-                            if (sheetBinding.etTicketTitle.text.isNullOrBlank()) {
-                                sheetBinding.etTicketTitle.setText("[Gangguan] ${cust.name ?: "Klien"} - ")
-                                sheetBinding.etTicketTitle.setSelection(sheetBinding.etTicketTitle.text?.length ?: 0)
-                            }
-                        }
+                        SelectCustomerDialog.show(
+                            supportFragmentManager,
+                            list,
+                            searchProvider = customerSearchProvider,
+                            onSelected = applySelectedCustomer
+                        )
                     }.onFailure { err ->
                         sheetBinding.tilTicketCustomer.helperText = "Gagal memuat pelanggan: ${err.message}"
                         Toast.makeText(this@TicketsActivity, "Gagal memuat pelanggan: ${err.message}", Toast.LENGTH_SHORT).show()

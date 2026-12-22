@@ -14,6 +14,7 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -22,20 +23,29 @@ import com.genieacs.client.R
 import com.genieacs.client.data.model.DsBillingCustomerItem
 import com.genieacs.client.databinding.DialogSelectCustomerBinding
 import com.genieacs.client.databinding.ItemDialogSelectCustomerBinding
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class SelectCustomerDialog(
-    allCustomers: List<DsBillingCustomerItem>,
+    initialCustomers: List<DsBillingCustomerItem>,
     private val initialSelectedId: Long? = null,
+    private val searchProvider: (suspend (String) -> List<DsBillingCustomerItem>)? = null,
     private val onSelected: (DsBillingCustomerItem) -> Unit
 ) : DialogFragment() {
 
     private var _binding: DialogSelectCustomerBinding? = null
     private val binding get() = _binding!!
 
-    private val allCustomers: List<DsBillingCustomerItem> = sanitizeCustomers(allCustomers)
+    // Dataset awal (dipertahankan agar bisa dikembalikan saat query dikosongkan)
+    private val baseCustomers: List<DsBillingCustomerItem> = sanitizeCustomers(initialCustomers)
+
+    // Dataset yang sedang aktif (bisa diperbarui oleh hasil pencarian server-side)
+    private var allCustomers: List<DsBillingCustomerItem> = baseCustomers
     private var filteredList: MutableList<DsBillingCustomerItem> = this.allCustomers.toMutableList()
     private var selectedCustomer: DsBillingCustomerItem? = null
     private lateinit var adapter: CustomerAdapter
+    private var searchJob: Job? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
@@ -101,37 +111,79 @@ class SelectCustomerDialog(
         binding.etSearchQuery.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                filterCustomers(s?.toString().orEmpty())
+                onQueryChanged(s?.toString().orEmpty())
             }
             override fun afterTextChanged(s: Editable?) {}
         })
     }
 
-    private fun filterCustomers(query: String) {
-        val q = query.trim().lowercase()
-        filteredList.clear()
-        if (q.isEmpty()) {
-            filteredList.addAll(allCustomers)
-        } else {
-            filteredList.addAll(allCustomers.filter { c ->
-                (c.name ?: "").lowercase().contains(q) ||
-                (c.phone ?: "").contains(q) ||
-                (c.code ?: "").lowercase().contains(q) ||
-                (c.address ?: "").lowercase().contains(q)
-            })
+    /**
+     * Dipanggil setiap kali isi kolom pencarian berubah.
+     * - Tanpa [searchProvider]: filter lokal atas dataset yang sudah dimuat.
+     * - Dengan [searchProvider]: filter lokal instan sebagai umpan balik, lalu
+     *   query ke server (debounce) agar SELURUH pelanggan terjangkau — bukan hanya
+     *   100 data pertama dari limit backend.
+     */
+    private fun onQueryChanged(raw: String) {
+        val query = raw.trim()
+        searchJob?.cancel()
+
+        if (searchProvider == null) {
+            submitFiltered(filterLocal(query))
+            return
         }
-        adapter.submitList(filteredList.toList())
+
+        if (query.isEmpty()) {
+            allCustomers = baseCustomers
+            setLoading(false)
+            submitFiltered(allCustomers)
+            return
+        }
+
+        // Umpan balik instan dari data yang sudah dimuat.
+        submitFiltered(filterLocal(query))
+
+        searchJob = lifecycleScope.launch {
+            delay(300)
+            setLoading(true)
+            val result = runCatching { searchProvider.invoke(query) }.getOrNull()
+            if (_binding == null || result == null) {
+                setLoading(false)
+                return@launch
+            }
+            allCustomers = sanitizeCustomers(result)
+            submitFiltered(allCustomers)
+            setLoading(false)
+        }
+    }
+
+    private fun filterLocal(query: String): List<DsBillingCustomerItem> {
+        if (query.isEmpty()) return allCustomers
+        val q = query.lowercase()
+        return allCustomers.filter { c ->
+            (c.name ?: "").lowercase().contains(q) ||
+            (c.phone ?: "").contains(q) ||
+            (c.code ?: "").lowercase().contains(q) ||
+            (c.address ?: "").lowercase().contains(q)
+        }
+    }
+
+    private fun submitFiltered(items: List<DsBillingCustomerItem>) {
+        filteredList = items.toMutableList()
+        if (::adapter.isInitialized) {
+            adapter.submitList(filteredList.toList())
+        }
         updateEmptyState()
     }
 
+    private fun setLoading(loading: Boolean) {
+        _binding?.progressLoading?.visibility = if (loading) View.VISIBLE else View.GONE
+    }
+
     private fun updateEmptyState() {
-        if (filteredList.isEmpty()) {
-            binding.layoutEmpty.visibility = View.VISIBLE
-            binding.rvCustomerList.visibility = View.GONE
-        } else {
-            binding.layoutEmpty.visibility = View.GONE
-            binding.rvCustomerList.visibility = View.VISIBLE
-        }
+        val empty = filteredList.isEmpty()
+        binding.layoutEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+        binding.rvCustomerList.visibility = if (empty) View.GONE else View.VISIBLE
     }
 
     private fun updateConfirmButtonState() {
@@ -185,6 +237,8 @@ class SelectCustomerDialog(
     }
 
     override fun onDestroyView() {
+        searchJob?.cancel()
+        searchJob = null
         super.onDestroyView()
         _binding = null
     }
@@ -215,9 +269,10 @@ class SelectCustomerDialog(
             fragmentManager: FragmentManager,
             customers: List<DsBillingCustomerItem>,
             initialSelectedId: Long? = null,
+            searchProvider: (suspend (String) -> List<DsBillingCustomerItem>)? = null,
             onSelected: (DsBillingCustomerItem) -> Unit
         ) {
-            SelectCustomerDialog(customers, initialSelectedId, onSelected)
+            SelectCustomerDialog(customers, initialSelectedId, searchProvider, onSelected)
                 .show(fragmentManager, "SelectCustomerDialog")
         }
     }
